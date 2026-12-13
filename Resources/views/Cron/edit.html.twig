@@ -20,12 +20,6 @@
             {{ form_row(form.arguments) }}
             {{ form_row(form.frequencyMinutes) }}
         </div>
-
-        {% if not is_new %}
-            <div class="pa-md">
-                {{ include('@MauticCronOrchestratorBundle/Cron/_recent_logs.html.twig') }}
-            </div>
-        {% endif %}
     </div>
     <div class="col-md-3 height-auto">
         <div class="pr-lg pl-lg pt-md pb-md">
@@ -34,41 +28,4 @@
     </div>
 </div>
 {{ form_end(form) }}
-{% if not is_new %}
-<script>
-mQuery(function () {
-    var $wrap = mQuery('#cron-job-recent-logs');
-    if (!$wrap.length) {
-        return;
-    }
-    var url = $wrap.data('refresh-url');
-    var refresh = function () {
-        if (!mQuery('#cron-job-recent-logs').length) {
-            return;
-        }
-        mQuery.get(url, function (html) {
-            var $html = mQuery('<div>').html(html);
-            var $next = $html.find('#cron-job-recent-logs');
-            if ($next.length) {
-                mQuery('#cron-job-recent-logs').replaceWith($next);
-            } else if (html && html.indexOf('cron-job-recent-logs') !== -1) {
-                mQuery('#cron-job-recent-logs').replaceWith(html);
-            }
-        });
-    };
-    var schedule = function () {
-        var now = new Date();
-        var ms = ((60 - now.getSeconds()) * 1000) - now.getMilliseconds() + 5000;
-        if (ms < 1000) {
-            ms += 60000;
-        }
-        setTimeout(function () {
-            refresh();
-            setInterval(refresh, 60000);
-        }, ms);
-    };
-    schedule();
-});
-</script>
-{% endif %}
 {% endblock %}

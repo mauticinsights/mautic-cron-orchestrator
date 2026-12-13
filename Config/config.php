@@ -21,14 +21,6 @@ return [
                 'path' => '/cron/log/{objectId}',
                 'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::lastLogAction',
             ],
-            'mautic_cron_orchestrator_recent_logs' => [
-                'path' => '/cron/recent-logs/{objectId}',
-                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::recentLogsAction',
-            ],
-            'mautic_cron_orchestrator_statuses' => [
-                'path' => '/cron/statuses',
-                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::statusesAction',
-            ],
             'mautic_cron_orchestrator_regenerate_http_token' => [
                 'path' => '/cron/http-run-token/regenerate',
                 'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::regenerateHttpTokenAction',

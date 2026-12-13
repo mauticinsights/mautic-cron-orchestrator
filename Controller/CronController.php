@@ -98,15 +98,11 @@ class CronController extends FormController
         }
 
         $repo = $this->cronJobRepository();
-        $logRepo = $this->cronJobLogRepository();
 
         $job = 0 !== (int) $objectId ? $repo->find((int) $objectId) : null;
         $isNew = null === $job;
 
-        if (!$isNew) {
-            $recentLogs = $logRepo->findRecentByJob($job, 10);
-        } else {
-            $recentLogs = [];
+        if ($isNew) {
             $job = new CronJob();
             $job->setPreset('custom');
             $job->setName('');
@@ -185,7 +181,6 @@ class CronController extends FormController
             'viewParameters' => [
                 'job' => $job,
                 'is_new' => $isNew,
-                'recent_logs' => $recentLogs,
                 'form' => $form->createView(),
             ],
             'contentTemplate' => '@MauticCronOrchestratorBundle/Cron/edit.html.twig',
@@ -311,50 +306,6 @@ class CronController extends FormController
         $orchestrator->seedPreset($preset);
 
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
-    }
-
-    public function statusesAction(Config $config): JsonResponse
-    {
-        if (!$this->security->isAdmin() || !$config->isPublished()) {
-            return new JsonResponse(['error' => 'access denied'], Response::HTTP_FORBIDDEN);
-        }
-
-        $jobs = [];
-        foreach ($this->cronJobRepository()->search('') as $job) {
-            $jobs[] = [
-                'id' => $job->getId(),
-                'status' => $job->getLastRunStatus(),
-                'lastRunAt' => null !== $job->getLastRunAt() ? $job->getLastRunAt()->format('Y-m-d H:i') : null,
-                'lastDurationSeconds' => $job->getLastDurationSeconds(),
-            ];
-        }
-
-        return new JsonResponse(['jobs' => $jobs]);
-    }
-
-    public function recentLogsAction(Config $config, int|string $objectId): Response
-    {
-        if (!$this->security->isAdmin() || !$config->isPublished()) {
-            return $this->accessDenied();
-        }
-
-        $job = $this->cronJobRepository()->find((int) $objectId);
-        if (null === $job) {
-            return $this->notFound();
-        }
-
-        $logs = $this->cronJobLogRepository()->findRecentByJob($job, 10);
-
-        return $this->delegateView([
-            'viewParameters' => [
-                'job' => $job,
-                'recent_logs' => $logs,
-            ],
-            'contentTemplate' => '@MauticCronOrchestratorBundle/Cron/_recent_logs.html.twig',
-            'passthroughVars' => [
-                'route' => false,
-            ],
-        ]);
     }
 
     public function regenerateHttpTokenAction(Config $config, UrlGeneratorInterface $urlGenerator): JsonResponse
