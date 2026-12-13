@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace MauticPlugin\MauticCronOrchestratorBundle\Model;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJobLog;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobLogRepository;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
+use MauticPlugin\MauticCronOrchestratorBundle\Service\FailureAlertNotifier;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
@@ -18,11 +20,12 @@ use Throwable;
 class CronOrchestratorModel
 {
     public function __construct(
-        private EntityManagerInterface $em,
-        private LoggerInterface $logger,
-        private string $projectDir,
+        private readonly EntityManagerInterface $em,
+        private readonly LoggerInterface $logger,
+        private readonly string $projectDir,
         private int $timeoutMinutes = 60,
         private int $logRetentionDays = 30,
+        private readonly ?FailureAlertNotifier $failureAlertNotifier = null,
     ) {
     }
 
@@ -51,6 +54,7 @@ class CronOrchestratorModel
             $this->logger->warning('Cron orchestrator: resetting stuck job {job}', ['job' => $stuckJob->getName()]);
             $stuckJob->setLastRunStatus('timeout');
             $repo->save($stuckJob);
+            $this->notifyOutcome($stuckJob);
         }
 
         $now = new DateTimeImmutable();
@@ -67,7 +71,7 @@ class CronOrchestratorModel
             if (null === $fresh) {
                 continue;
             }
-            if ('running' === $fresh->getLastRunStatus()) {
+            if ($this->isBusyStatus($fresh->getLastRunStatus())) {
                 ++$stats['skipped'];
                 continue;
             }
@@ -95,6 +99,7 @@ class CronOrchestratorModel
             $this->applyDuration($fresh, $log);
             $this->getCronJobLogRepository()->save($log);
             $repo->save($fresh);
+            $this->notifyOutcome($fresh);
         }
 
         $this->cleanupOldLogs();
@@ -127,6 +132,7 @@ class CronOrchestratorModel
         $this->applyDuration($job, $log);
         $logRepo->save($log);
         $repo->save($job);
+        $this->notifyOutcome($job);
 
         return ['status' => $status, 'output' => (string) $log->getOutput()];
     }
@@ -157,9 +163,13 @@ class CronOrchestratorModel
             return false;
         }
 
-        if ('running' === $job->getLastRunStatus()) {
+        if ($this->isBusyStatus($job->getLastRunStatus())) {
             return false;
         }
+
+        $job->setLastRunStatus('queued');
+        $job->setLastRunAt(new DateTimeImmutable());
+        $this->getCronJobRepository()->save($job);
 
         $process = Process::fromShellCommandline(
             $this->buildBackgroundRunCommand($jobId),
@@ -169,6 +179,11 @@ class CronOrchestratorModel
         $process->run();
 
         return true;
+    }
+
+    public function isBusyStatus(?string $status): bool
+    {
+        return \in_array($status, ['queued', 'running'], true);
     }
 
     /**
@@ -239,7 +254,7 @@ class CronOrchestratorModel
     public function isDue(CronJob $job, DateTimeImmutable $now): bool
     {
         $lastRun = $job->getLastRunAt();
-        if (null === $lastRun) {
+        if (!$lastRun instanceof DateTimeInterface) {
             return true;
         }
 
@@ -342,7 +357,7 @@ class CronOrchestratorModel
 
         try {
             $process->run();
-        } catch (ProcessTimedOutException $e) {
+        } catch (ProcessTimedOutException) {
             $log->setExitCode($process->getExitCode());
             $log->setOutput(
                 $process->getOutput()
@@ -375,13 +390,18 @@ class CronOrchestratorModel
 
     private function applyDuration(CronJob $job, CronJobLog $log): void
     {
-        if (null === $log->getDurationSeconds() && null !== $log->getStartedAt()) {
+        if (null === $log->getDurationSeconds() && $log->getStartedAt() instanceof DateTimeInterface) {
             $log->setDurationSeconds((float) (microtime(true) - (float) $log->getStartedAt()->format('U.u')));
         }
 
         if (null !== $log->getDurationSeconds()) {
             $job->setLastDurationSeconds($log->getDurationSeconds());
         }
+    }
+
+    private function notifyOutcome(CronJob $job): void
+    {
+        $this->failureAlertNotifier?->notifyJobOutcome($job);
     }
 
     private function cleanupOldLogs(): void

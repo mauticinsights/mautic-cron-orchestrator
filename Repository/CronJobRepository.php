@@ -29,10 +29,10 @@ class CronJobRepository extends EntityRepository
         $threshold = new DateTimeImmutable("-{$timeoutMinutes} minutes");
 
         return $this->createQueryBuilder('j')
-            ->where('j.lastRunStatus = :status')
+            ->where('j.lastRunStatus IN (:statuses)')
             ->andWhere('j.lastRunAt IS NOT NULL')
             ->andWhere('j.lastRunAt < :threshold')
-            ->setParameter('status', 'running')
+            ->setParameter('statuses', ['running', 'queued'])
             ->setParameter('threshold', $threshold)
             ->getQuery()
             ->getResult();
@@ -118,7 +118,7 @@ class CronJobRepository extends EntityRepository
      */
     public function deleteByIds(array $ids): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids))));
         if ([] === $ids) {
             return 0;
         }
@@ -138,7 +138,7 @@ class CronJobRepository extends EntityRepository
      */
     public function setEnabledByIds(array $ids, bool $enabled): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids))));
         if ([] === $ids) {
             return 0;
         }
