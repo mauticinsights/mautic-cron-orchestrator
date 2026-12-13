@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'name' => 'Mautic Cron Orchestrator',
     'description' => 'Single cron entry point that manages Mautic maintenance jobs: segment rebuild, campaign trigger, broadcast send, webhook processing, and more.',
-    'version' => '7.0.0',
+    'version' => '7.0.1',
     'author' => 'Mautic Insights',
     'routes' => [
         'main' => [
@@ -20,6 +20,19 @@ return [
             'mautic_cron_orchestrator_last_log' => [
                 'path' => '/cron/log/{objectId}',
                 'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::lastLogAction',
+            ],
+            'mautic_cron_orchestrator_recent_logs' => [
+                'path' => '/cron/recent-logs/{objectId}',
+                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::recentLogsAction',
+            ],
+            'mautic_cron_orchestrator_statuses' => [
+                'path' => '/cron/statuses',
+                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::statusesAction',
+            ],
+            'mautic_cron_orchestrator_regenerate_http_token' => [
+                'path' => '/cron/http-run-token/regenerate',
+                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController::regenerateHttpTokenAction',
+                'method' => 'POST',
             ],
             'mautic_cron_orchestrator_toggle' => [
                 'path' => '/cron/toggle/{objectId}',
@@ -57,7 +70,13 @@ return [
                 'method' => 'POST',
             ],
         ],
-        'public' => [],
+        'public' => [
+            'mautic_cron_orchestrator_public_run' => [
+                'path' => '/cron-orchestrator/run/{token}',
+                'controller' => 'MauticPlugin\MauticCronOrchestratorBundle\Controller\PublicRunController::runAction',
+                'method' => ['GET', 'POST'],
+            ],
+        ],
         'api' => [],
     ],
     'menu' => [

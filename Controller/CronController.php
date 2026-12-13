@@ -16,8 +16,10 @@ use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobLogRepository;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints\GreaterThan;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -122,7 +124,7 @@ class CronController extends FormController
                 'required' => true,
                 'empty_data' => '',
                 'constraints' => [
-                    new NotBlank(['message' => 'mautic.core.value.required']),
+                    new NotBlank(message: 'mautic.core.value.required'),
                 ],
             ])
             ->add('command', TextType::class, [
@@ -132,7 +134,7 @@ class CronController extends FormController
                 'required' => true,
                 'empty_data' => '',
                 'constraints' => [
-                    new NotBlank(['message' => 'mautic.core.value.required']),
+                    new NotBlank(message: 'mautic.core.value.required'),
                 ],
             ])
             ->add('arguments', TextType::class, [
@@ -149,10 +151,7 @@ class CronController extends FormController
                 'required' => true,
                 'empty_data' => 0,
                 'constraints' => [
-                    new GreaterThan([
-                        'value' => 0,
-                        'message' => 'mautic.cron.orchestrator.form.frequency.invalid',
-                    ]),
+                    new GreaterThan(value: 0, message: 'mautic.cron.orchestrator.form.frequency.invalid'),
                 ],
             ])
             ->add('isEnabled', YesNoButtonGroupType::class, [
@@ -314,6 +313,66 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
+    public function statusesAction(Config $config): JsonResponse
+    {
+        if (!$this->security->isAdmin() || !$config->isPublished()) {
+            return new JsonResponse(['error' => 'access denied'], Response::HTTP_FORBIDDEN);
+        }
+
+        $jobs = [];
+        foreach ($this->cronJobRepository()->search('') as $job) {
+            $jobs[] = [
+                'id' => $job->getId(),
+                'status' => $job->getLastRunStatus(),
+                'lastRunAt' => null !== $job->getLastRunAt() ? $job->getLastRunAt()->format('Y-m-d H:i') : null,
+                'lastDurationSeconds' => $job->getLastDurationSeconds(),
+            ];
+        }
+
+        return new JsonResponse(['jobs' => $jobs]);
+    }
+
+    public function recentLogsAction(Config $config, int|string $objectId): Response
+    {
+        if (!$this->security->isAdmin() || !$config->isPublished()) {
+            return $this->accessDenied();
+        }
+
+        $job = $this->cronJobRepository()->find((int) $objectId);
+        if (null === $job) {
+            return $this->notFound();
+        }
+
+        $logs = $this->cronJobLogRepository()->findRecentByJob($job, 10);
+
+        return $this->delegateView([
+            'viewParameters' => [
+                'job' => $job,
+                'recent_logs' => $logs,
+            ],
+            'contentTemplate' => '@MauticCronOrchestratorBundle/Cron/_recent_logs.html.twig',
+            'passthroughVars' => [
+                'route' => false,
+            ],
+        ]);
+    }
+
+    public function regenerateHttpTokenAction(Config $config, UrlGeneratorInterface $urlGenerator): JsonResponse
+    {
+        if (!$this->security->isAdmin() || !$config->isPublished()) {
+            return new JsonResponse(['error' => 'access denied'], Response::HTTP_FORBIDDEN);
+        }
+
+        $token = $config->regenerateHttpRunToken();
+        $url = $urlGenerator->generate(
+            'mautic_cron_orchestrator_public_run',
+            ['token' => $token],
+            UrlGeneratorInterface::ABSOLUTE_URL,
+        );
+
+        return new JsonResponse(['url' => $url, 'token' => $token]);
+    }
+
     /**
      * @return int[]
      */
@@ -324,7 +383,7 @@ class CronController extends FormController
             return [];
         }
 
-        return array_values(array_unique(array_filter(array_map('intval', $ids))));
+        return array_values(array_unique(array_filter(array_map(intval(...), $ids))));
     }
 
     private function cronJobRepository(): CronJobRepository
