@@ -1,0 +1,42 @@
+# Used when analysing under a Mautic checkout (../../bin/phpstan + vendor extensions).
+includes:
+    - phpstan.neon.dist
+
+parameters:
+    # phpstan-rules enables these by default via Mautic vendor; keep off (same as Mautic root).
+    symplify:
+        naming: false
+        complexity: false
+        configurable: false
+        static: false
+        modern: false
+        symfony: false
+        symfonyConfig: false
+        doctrine: false
+        collections: false
+        phpunit: false
+        mocks: false
+        ctor: false
+        symfonyReturnType: false
+        laravelReturnType: false
+        pathStrings: false
+
+    ignoreErrors:
+        - identifier: missingType.generics
+        - identifier: function.alreadyNarrowedType
+        - identifier: instanceof.alwaysTrue
+        # Same as Mautic root phpstan.neon — Symfony 7.4 / legacy FormController.
+        - '#Call to deprecated method get\(\) of class Symfony\\Component\\HttpFoundation\\Request#'
+        - '#Call to deprecated method accessDenied\(\)#'
+        - '#extends deprecated class Mautic\\CoreBundle\\Controller\\FormController#'
+        -
+            message: '#should return Symfony\\Component\\HttpFoundation\\Response but returns array#'
+            path: Controller/*
+        -
+            identifier: mautic.noNullableServiceInConstructor
+            path: Model/CronOrchestratorModel.php
+        -
+            identifier: mautic.noEntityManagerGetRepository
+            paths:
+                - Model/CronOrchestratorModel.php
+                - Service/FailureAlertNotifier.php

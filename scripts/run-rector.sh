@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
+# Run Mautic root Rector only on this plugin's source dirs (never the whole app/plugins tree).
 set -euo pipefail
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-cd "${PLUGIN_DIR}"
-mkdir -p .rector-cache
-RECTORYES=()
-for name in Command Config Controller Entity EventListener Form Integration Migrations Model Repository Service Tests/Unit Tests/Functional; do
-  if [[ -e "${PLUGIN_DIR}/${name}" ]]; then
-    RECTORYES+=("${PLUGIN_DIR}/${name}")
-  fi
-done
-BIN=""
-if [[ -x ../../bin/rector ]]; then
-  BIN=../../bin/rector
-elif [[ -x vendor/bin/rector ]]; then
-  BIN=vendor/bin/rector
-else
-  echo "rector binary not found" >&2
+MAUTIC_ROOT="$(cd "${PLUGIN_DIR}/../.." && pwd)"
+PLUGIN_NAME="$(basename "${PLUGIN_DIR}")"
+
+if [[ ! -x "${MAUTIC_ROOT}/bin/rector" ]]; then
+  echo "Mautic bin/rector not found at ${MAUTIC_ROOT}/bin/rector" >&2
   exit 1
 fi
-exec "${BIN}" process --ansi --config "${PLUGIN_DIR}/rector.php" "${RECTORYES[@]}"
+
+cd "${MAUTIC_ROOT}"
+paths=()
+for name in Command Config Controller Entity EventListener Form Integration Migrations Model Repository Service Tests/Unit Tests/Functional; do
+  if [[ -e "plugins/${PLUGIN_NAME}/${name}" ]]; then
+    paths+=("plugins/${PLUGIN_NAME}/${name}")
+  fi
+done
+if [[ ${#paths[@]} -eq 0 ]]; then
+  echo "No rector paths found for ${PLUGIN_NAME}" >&2
+  exit 1
+fi
+exec bin/rector process --ansi --config rector.php "${paths[@]}"

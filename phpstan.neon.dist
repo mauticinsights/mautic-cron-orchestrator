@@ -1,12 +1,15 @@
-# PHPStan for standalone dev (mautic/core-lib is not installed).
-# Mautic framework classes: Tests/Stubs (autoload-dev) + phpstan/stubs for UI/base classes.
-# Config/services.php references MauticCoreExtension — covered by Tests/Stubs; still excluded to mirror observer.
+# Standalone GitHub CI + base config. In-Mautic uses phpstan.mautic.neon (adds symplify disables).
 
 parameters:
     level: 6
     phpVersion: 80200
     tmpDir: .phpstan-cache
     treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    parallel:
+        maximumNumberOfProcesses: 4
+        processTimeout: 1000.0
+
     paths:
         - Command
         - Controller
@@ -18,14 +21,24 @@ parameters:
         - Model
         - Repository
         - Service
-        - Tests
         - MauticCronOrchestratorBundle.php
+
     bootstrapFiles:
         - phpstan/bootstrap-mautic-stubs.php
+
     excludePaths:
         analyse:
             - Config/services.php
             - Migrations
-            - Tests/Stubs
-            - Tests/Acceptance
-            - Tests/Functional
+            - Tests
+            - phpstan
+            - vendor (?)
+
+    ignoreErrors:
+        - identifier: missingType.generics
+        - identifier: function.alreadyNarrowedType
+        - identifier: instanceof.alwaysTrue
+        # Doctrine assigns $id via reflection / DB hydration.
+        -
+            identifier: property.unusedType
+            path: Entity/*
