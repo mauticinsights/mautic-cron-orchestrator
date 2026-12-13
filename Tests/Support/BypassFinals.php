@@ -15,22 +15,22 @@ use ReflectionClass;
 final class BypassFinals
 {
     /** @var array Access rules for allowing or denying paths */
-    private static $accessRules = [];
+    private static array $accessRules = [];
 
     /** @var ?string Directory to store cached modified code */
-    private static $cacheDir;
+    private static ?string $cacheDir = null;
 
     /** @var array Tokens that represent 'readonly' and 'final' keywords */
-    private static $tokens = [];
+    private static array $tokens = [];
 
     /** @var array<int, array{file: string, line: int, function: string, class?: string, type?: string, args?: array}> Call stack when enable() was called */
-    private static $enableCallStack = [];
+    private static array $enableCallStack = [];
 
     /** @var array<string> List of userland classes loaded before enable() was called */
-    private static $classesLoadedBeforeEnable = [];
+    private static array $classesLoadedBeforeEnable = [];
 
     /** @var array<string> List of files that were modified */
-    private static $modifiedFiles = [];
+    private static array $modifiedFiles = [];
 
     /**
      * Enables modification of the source code to bypass 'readonly' and 'final' restrictions.
@@ -39,9 +39,7 @@ final class BypassFinals
     {
         if (!self::$enableCallStack) {
             self::$enableCallStack = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-            self::$classesLoadedBeforeEnable = array_filter(get_declared_classes(), function (string $class): bool {
-                return !(new ReflectionClass($class))->isInternal() && self::class !== $class;
-            });
+            self::$classesLoadedBeforeEnable = array_filter(get_declared_classes(), fn (string $class): bool => !(new ReflectionClass($class))->isInternal() && self::class !== $class);
         }
 
         if ($bypassReadOnly && PHP_VERSION_ID >= 80100) {
@@ -59,7 +57,7 @@ final class BypassFinals
 
         // Set up the custom stream wrapper for code modification
         MutatingWrapper::$underlyingWrapperClass = $wrapper
-            ? get_class($wrapper)
+            ? $wrapper::class
             : NativeWrapper::class;
         stream_wrapper_unregister(NativeWrapper::Protocol);
         stream_wrapper_register(NativeWrapper::Protocol, MutatingWrapper::class);
@@ -108,7 +106,7 @@ final class BypassFinals
     public static function modifyCode(string $code, ?string $file = null): string
     {
         foreach (self::$tokens as $text) {
-            if (false !== stripos($code, $text)) {
+            if (false !== stripos($code, (string) $text)) {
                 $modifiedCode = self::$cacheDir
                     ? self::removeTokensCached($code)
                     : self::removeTokens($code);
@@ -156,7 +154,7 @@ final class BypassFinals
     {
         try {
             $tokens = token_get_all($code, TOKEN_PARSE);
-        } catch (ParseError $e) {
+        } catch (ParseError) {
             return $code;
         }
 

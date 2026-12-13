@@ -70,7 +70,7 @@ final class MutatingWrapper
     /**
      * Instantiates the underlying wrapper.
      */
-    private function createUnderlyingWrapper()
+    private function createUnderlyingWrapper(): object
     {
         $wrapper = new self::$underlyingWrapperClass();
         $wrapper->context = $this->context;

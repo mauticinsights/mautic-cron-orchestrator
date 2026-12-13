@@ -12,7 +12,7 @@ fi
 
 cd "${MAUTIC_ROOT}"
 paths=()
-for name in Command Config Controller Entity EventListener Form Integration Migrations Model Repository Service Tests/Unit Tests/Functional; do
+for name in Command Config Controller DependencyInjection Entity EventListener Form Integration Migrations Model Repository Service Tests/Unit Tests/Functional; do
   if [[ -e "plugins/${PLUGIN_NAME}/${name}" ]]; then
     paths+=("plugins/${PLUGIN_NAME}/${name}")
   fi
@@ -21,4 +21,8 @@ if [[ ${#paths[@]} -eq 0 ]]; then
   echo "No rector paths found for ${PLUGIN_NAME}" >&2
   exit 1
 fi
-exec bin/rector process --ansi --config rector.php "${paths[@]}"
+
+printf 'Rector paths (%d):\n' "${#paths[@]}" >&2
+printf '  %s\n' "${paths[@]}" >&2
+
+exec bin/rector process --ansi --config rector.php "${paths[@]}" "$@"

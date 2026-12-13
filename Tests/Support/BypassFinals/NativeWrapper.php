@@ -29,7 +29,7 @@ final class NativeWrapper
         closedir($this->handle);
     }
 
-    public function dir_opendir(string $path, int $options): bool
+    public function dir_opendir(string $path): bool
     {
         $this->handle = $this->context
             ? $this->native('opendir', $path, $this->context)
@@ -38,7 +38,7 @@ final class NativeWrapper
         return (bool) $this->handle;
     }
 
-    public function dir_readdir()
+    public function dir_readdir(): string|false
     {
         return readdir($this->handle);
     }
@@ -66,14 +66,14 @@ final class NativeWrapper
             : $this->native('rename', $pathFrom, $pathTo);
     }
 
-    public function rmdir(string $path, int $options): bool
+    public function rmdir(string $path): bool
     {
         return $this->context
             ? $this->native('rmdir', $path, $this->context)
             : $this->native('rmdir', $path);
     }
 
-    public function stream_cast(int $castAs)
+    public function stream_cast()
     {
         return $this->handle;
     }
@@ -102,23 +102,16 @@ final class NativeWrapper
 
     public function stream_metadata(string $path, int $option, $value): bool
     {
-        switch ($option) {
-            case STREAM_META_TOUCH:
-                return $this->native('touch', $path, $value[0] ?? time(), $value[1] ?? time());
-            case STREAM_META_OWNER_NAME:
-            case STREAM_META_OWNER:
-                return $this->native('chown', $path, $value);
-            case STREAM_META_GROUP_NAME:
-            case STREAM_META_GROUP:
-                return $this->native('chgrp', $path, $value);
-            case STREAM_META_ACCESS:
-                return $this->native('chmod', $path, $value);
-            default:
-                return false;
-        }
+        return match ($option) {
+            STREAM_META_TOUCH => $this->native('touch', $path, $value[0] ?? time(), $value[1] ?? time()),
+            STREAM_META_OWNER_NAME, STREAM_META_OWNER => $this->native('chown', $path, $value),
+            STREAM_META_GROUP_NAME, STREAM_META_GROUP => $this->native('chgrp', $path, $value),
+            STREAM_META_ACCESS => $this->native('chmod', $path, $value),
+            default => false,
+        };
     }
 
-    public function stream_open(string $path, string $mode, int $options = 0, ?string &$openedPath = null): bool
+    public function stream_open(string $path, string $mode, int $options = 0): bool
     {
         $usePath = (bool) ($options & STREAM_USE_PATH);
         $this->handle = $this->context
@@ -128,7 +121,7 @@ final class NativeWrapper
         return (bool) $this->handle;
     }
 
-    public function stream_read(int $count)
+    public function stream_read(int $count): string|false
     {
         return fread($this->handle, $count);
     }
@@ -138,28 +131,23 @@ final class NativeWrapper
         return 0 === fseek($this->handle, $offset, $whence);
     }
 
-    public function stream_set_option(int $option, int $arg1, ?int $arg2)
+    public function stream_set_option(int $option, int $arg1, ?int $arg2): bool|int
     {
-        switch ($option) {
-            case STREAM_OPTION_BLOCKING:
-                return stream_set_blocking($this->handle, (bool) $arg1);
-            case STREAM_OPTION_READ_BUFFER:
-                return stream_set_read_buffer($this->handle, $arg2);
-            case STREAM_OPTION_WRITE_BUFFER:
-                return stream_set_write_buffer($this->handle, $arg2);
-            case STREAM_OPTION_READ_TIMEOUT:
-                return stream_set_timeout($this->handle, $arg1, $arg2);
-            default:
-                return false;
-        }
+        return match ($option) {
+            STREAM_OPTION_BLOCKING => stream_set_blocking($this->handle, (bool) $arg1),
+            STREAM_OPTION_READ_BUFFER => stream_set_read_buffer($this->handle, $arg2),
+            STREAM_OPTION_WRITE_BUFFER => stream_set_write_buffer($this->handle, $arg2),
+            STREAM_OPTION_READ_TIMEOUT => stream_set_timeout($this->handle, $arg1, $arg2),
+            default => false,
+        };
     }
 
-    public function stream_stat()
+    public function stream_stat(): array|false
     {
         return fstat($this->handle);
     }
 
-    public function stream_tell()
+    public function stream_tell(): int|false
     {
         return ftell($this->handle);
     }
@@ -169,7 +157,7 @@ final class NativeWrapper
         return ftruncate($this->handle, $newSize);
     }
 
-    public function stream_write(string $data)
+    public function stream_write(string $data): int|false
     {
         return fwrite($this->handle, $data);
     }
@@ -182,15 +170,13 @@ final class NativeWrapper
     public function url_stat(string $path, int $flags)
     {
         if ($flags & STREAM_URL_STAT_QUIET) {
-            set_error_handler(function () {
-                return true;
-            });
+            set_error_handler(fn (): true => true);
         }
         try {
             $func = $flags & STREAM_URL_STAT_LINK ? 'lstat' : 'stat';
 
             return $this->native($func, $path);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             // SplFileInfo::isFile throws exception
             return false;
         } finally {

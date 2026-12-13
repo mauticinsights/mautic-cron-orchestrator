@@ -1,51 +1,49 @@
-# Mautic Cron Orchestrator plugin — dev tooling
+# Mautic Cron Orchestrator — thin wrappers around composer scripts (SIEM-style ../../bin).
 COMPOSER ?= composer
-PHP_CS_FIXER ?= vendor/bin/php-cs-fixer
-PHPUNIT ?= vendor/bin/phpunit
-PHPSTAN ?= vendor/bin/phpstan
-PHPSTAN_CONFIG ?= phpstan.neon.dist
 
-.PHONY: help install cs-fixer cs-check phpstan test test-coverage ci clean all
+.PHONY: help install fixcs rector phpstan unit functional e2e test all clean
 
 help:
-	@echo "Targets:"
-	@echo "  make install       composer install"
-	@echo "  make cs-fixer      run PHP CS Fixer (@Symfony rules, fix files)"
-	@echo "  make cs-check      PHP CS Fixer dry-run (CI)"
-	@echo "  make phpstan       PHPStan static analysis ($(PHPSTAN_CONFIG))"
-	@echo "  make test          PHPUnit"
-	@echo "  make test-coverage PHPUnit with text coverage"
-	@echo "  make ci            cs-check + phpstan + test (same as composer ci)"
-	@echo "  make all           cs-fixer + phpstan + test"
-	@echo "  make clean         remove vendor and caches"
+	@echo "Targets (prefer: ddev exec bash -c 'cd plugins/MauticCronOrchestratorBundle && composer <script>'):"
+	@echo "  make install    composer install (plugin vendor; GitHub CI)"
+	@echo "  make fixcs      PHP CS Fixer"
+	@echo "  make rector     Rector via Mautic root"
+	@echo "  make phpstan    PHPStan (phpstan.mautic.neon)"
+	@echo "  make unit       PHPUnit unit suite"
+	@echo "  make functional PHPUnit functional suite"
+	@echo "  make e2e        Codeception acceptance"
+	@echo "  make test       unit + functional"
+	@echo "  make all        rector + fixcs + phpstan + phpunit + e2e"
+	@echo "  make clean      remove vendor and caches"
 
 install:
 	$(COMPOSER) install
 
-cs-fixer: install
-	$(PHP_CS_FIXER) fix --verbose
+fixcs:
+	$(COMPOSER) fixcs
 
-cs-check: install
-	$(PHP_CS_FIXER) fix --dry-run --diff --verbose
+rector:
+	$(COMPOSER) rector
 
-phpstan: install
-	$(PHPSTAN) analyse -c $(PHPSTAN_CONFIG) --no-progress --memory-limit=512M
+phpstan:
+	$(COMPOSER) phpstan
+
+unit:
+	$(COMPOSER) unit
+
+functional:
+	$(COMPOSER) functional
+
+e2e:
+	$(COMPOSER) e2e
+
+test:
+	$(COMPOSER) test
 
 all:
-	make cs-fixer
-	make phpstan
-	make test
-
-test: install
-	$(PHPUNIT) -d memory_limit=2048M --configuration phpunit.xml.dist --testsuite=unit
-
-test-coverage: install
-	$(PHPUNIT) -d memory_limit=2048M --configuration phpunit.xml.dist --testsuite=unit --coverage-text
-
-ci: install
-	$(COMPOSER) run-script ci
+	$(COMPOSER) all
 
 clean:
 	rm -rf vendor
 	rm -f .php-cs-fixer.cache .phpunit.result.cache
-	rm -rf .phpstan-cache
+	rm -rf .phpstan-cache .phpunit.cache Tests/Coverage

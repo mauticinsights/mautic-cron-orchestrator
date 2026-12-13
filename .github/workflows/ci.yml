@@ -40,7 +40,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Run PHP CS Fixer (dry-run)
-        run: composer run-script cs-check
+        run: vendor/bin/php-cs-fixer fix --config .php-cs-fixer.php --dry-run --diff
 
   phpstan:
     name: PHPStan
@@ -67,7 +67,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Run PHPStan
-        run: composer run-script phpstan
+        run: vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=512M
 
   phpunit:
     name: PHPUnit
@@ -95,4 +95,4 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Run PHPUnit
-        run: composer run-script test
+        run: vendor/bin/phpunit -d memory_limit=2048M --configuration phpunit.xml.dist --fail-on-warning --testsuite=unit

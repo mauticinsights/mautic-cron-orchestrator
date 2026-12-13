@@ -157,22 +157,17 @@ Core segment/campaign frequencies are staggered (15 / 20 / 25 min). Every preset
 
 ## Development
 
-### GitHub / standalone (no Mautic tree)
-
-```bash
-composer install
-composer ci          # cs-check + phpstan + unit
-```
-
-### In-Mautic (`plugins/MauticCronOrchestratorBundle`)
+Composer scripts expect this plugin under `plugins/` in a Mautic checkout (same pattern as SIEM) and call `../../bin/*`.
 
 ```bash
 composer unit        # PHPUnit unit suite
 composer functional  # needs AppTestKernel / Mautic root
 composer e2e         # Codeception + Selenium (see Tests/Acceptance/run-e2e.sh)
-composer rector      # uses Mautic root bin/rector
-composer all         # rector + fixcs + phpstan + unit + functional + e2e (no DoD)
+composer rector      # Mautic root bin/rector
+composer all         # rector + fixcs + phpstan + phpunit + e2e
 ```
+
+Standalone GitHub CI installs plugin `vendor/` and runs `vendor/bin/php-cs-fixer`, `phpstan`, and `phpunit` directly (see `.github/workflows/ci.yml`).
 
 After upgrading the plugin in Mautic, run **Install/Upgrade Plugins** so IntegrationsBundle migrations add `failure_alert_active` on `cron_job`.
 
