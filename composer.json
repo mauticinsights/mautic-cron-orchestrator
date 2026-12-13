@@ -1,7 +1,7 @@
 {
     "name": "mauticinsights/mautic-cron-orchestrator",
     "description": "Mautic Cron Orchestrator \u2014 single cron entry point for Mautic",
-    "version": "7.0.1",
+    "version": "7.1.0",
     "type": "mautic-plugin",
     "license": "MIT",
     "keywords": [
