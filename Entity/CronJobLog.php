@@ -7,8 +7,9 @@ namespace MauticPlugin\MauticCronOrchestratorBundle\Entity;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
+use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobLogRepository;
 
-#[ORM\Entity(repositoryClass: \MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobLogRepository::class)]
+#[ORM\Entity(repositoryClass: CronJobLogRepository::class)]
 #[ORM\Table(name: 'cron_job_log')]
 class CronJobLog
 {

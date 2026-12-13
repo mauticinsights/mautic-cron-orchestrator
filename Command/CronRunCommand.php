@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: self::COMMAND_NAME,
+    name: 'mautic:cron:run',
     description: 'Run all due cron jobs managed by the Cron Orchestrator.',
 )]
 class CronRunCommand extends Command
@@ -22,18 +22,14 @@ class CronRunCommand extends Command
     public const COMMAND_NAME = 'mautic:cron:run';
 
     public function __construct(
-        private CronOrchestratorModel $orchestrator,
-        private Config $config,
+        private readonly CronOrchestratorModel $orchestrator,
+        private readonly Config $config,
     ) {
         parent::__construct();
     }
 
     protected function configure(): void
     {
-        if (null === $this->getName()) {
-            $this->setName(self::COMMAND_NAME);
-        }
-
         $this
             ->addOption('job', null, InputOption::VALUE_REQUIRED, 'Run a single job by ID immediately (used by UI Run now).')
             ->addOption('cleanup-only', null, InputOption::VALUE_NONE, 'Only purge old log entries, do not run any jobs.')
@@ -88,7 +84,7 @@ class CronRunCommand extends Command
             $io->title(sprintf('Dry-run: %d due job(s) would be executed', count($due)));
             $io->table(
                 ['Name', 'Command', 'Frequency', 'Last run'],
-                array_map(fn ($job) => [
+                array_map(fn ($job): array => [
                     $job->getName(),
                     $job->getCommand().(null !== $job->getArguments() && '' !== trim($job->getArguments()) ? ' '.$job->getArguments() : ''),
                     "{$job->getFrequencyMinutes()} min",

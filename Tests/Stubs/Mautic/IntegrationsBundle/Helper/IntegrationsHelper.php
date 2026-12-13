@@ -9,6 +9,10 @@ use RuntimeException;
 
 class IntegrationsHelper
 {
+    public function saveIntegrationConfiguration(\Mautic\PluginBundle\Entity\Integration $configuration): void
+    {
+    }
+
     public function getIntegration(string $integration): IntegrationInterface
     {
         throw new RuntimeException('Stub');

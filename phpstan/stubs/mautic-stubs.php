@@ -139,10 +139,8 @@ class CorePermissions
 {
     /**
      * @param string|string[] $permission
-     *
-     * @return bool|array<string, bool>
      */
-    public function isGranted($permission, string $mode = 'MATCH_ALL')
+    public function isGranted($permission, string $mode = 'MATCH_ALL'): bool
     {
         return true;
     }
@@ -171,6 +169,10 @@ class IntegrationsHelper
     {
         throw new \RuntimeException('Stub');
     }
+
+    public function saveIntegrationConfiguration(\Mautic\PluginBundle\Entity\Integration $configuration): void
+    {
+    }
 }
 
 namespace Mautic\IntegrationsBundle\Integration\Interfaces;
@@ -193,6 +195,11 @@ interface ConfigFormInterface
     public function getConfigFormContentTemplate(): ?string;
 
     public function getSyncConfigFormName(): ?string;
+}
+
+interface ConfigFormFeatureSettingsInterface
+{
+    public function getFeatureSettingsConfigFormName(): string;
 }
 
 namespace Mautic\IntegrationsBundle\Integration;
@@ -253,6 +260,40 @@ class Integration
     {
         return [];
     }
+
+    /**
+     * @param array<string, mixed> $featureSettings
+     */
+    public function setFeatureSettings(array $featureSettings): void
+    {
+    }
+}
+
+namespace Mautic\EmailBundle\Validator;
+
+use Symfony\Component\Validator\Constraint;
+
+class MultipleEmailsValid extends Constraint
+{
+}
+
+namespace Mautic\UserBundle\Model;
+
+class UserModel
+{
+    /**
+     * @param list<string> $emailAddresses
+     */
+    public function sendMailToEmailAddresses(array $emailAddresses, string $subject, string $content): void
+    {
+    }
+}
+
+namespace Mautic\CoreBundle\Controller;
+
+// CommonController is used by public plugin controllers; alias to FormController for analysis.
+class CommonController extends FormController
+{
 }
 
 namespace Mautic\CoreBundle;
@@ -285,12 +326,6 @@ namespace Symfony\Component\Validator;
 
 class Constraint
 {
-    /**
-     * @param array<string, mixed>|null $options
-     */
-    public function __construct($options = null)
-    {
-    }
 }
 
 namespace Symfony\Component\Validator\Constraints;

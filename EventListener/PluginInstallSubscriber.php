@@ -13,7 +13,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 /**
  * Seeds the default preset when this plugin is first installed.
  */
-final class PluginInstallSubscriber implements EventSubscriberInterface
+final readonly class PluginInstallSubscriber implements EventSubscriberInterface
 {
     public function __construct(
         private CronOrchestratorModel $orchestrator,

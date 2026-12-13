@@ -12,7 +12,7 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 /**
  * Shows Cron Jobs in the admin menu only when the integration is enabled.
  */
-final class MenuSubscriber implements EventSubscriberInterface
+final readonly class MenuSubscriber implements EventSubscriberInterface
 {
     public function __construct(
         private Config $config,
