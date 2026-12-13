@@ -1,4 +1,4 @@
-<div class="table-responsive">
+<div class="table-responsive" data-cron-statuses-url="{{ path('mautic_cron_orchestrator_statuses') }}">
     <table class="table table-hover table-striped" id="cronJobsTable">
         <thead>
             <tr>
@@ -69,7 +69,7 @@
                         },
                         priority: -1,
                     }]) %}
-                    <tr class="{% if not job.isEnabled %}text-muted{% endif %}">
+                    <tr class="{% if not job.isEnabled %}text-muted{% endif %}" data-job-id="{{ job.id }}">
                         <td>
                             {{ include('@MauticCore/Helper/list_actions.html.twig', {
                                 item: { id: job.id, name: job.name },
@@ -102,8 +102,10 @@
                             {% endif %}
                         </td>
                         <td class="text-nowrap">{{ 'mautic.cron.orchestrator.every_minutes'|trans({'%minutes%': job.frequencyMinutes}) }}</td>
-                        <td class="text-nowrap">{% if job.lastRunAt %}{{ job.lastRunAt|date('Y-m-d H:i') }}{% else %}{{ 'mautic.cron.orchestrator.never'|trans }}{% endif %}</td>
-                        <td class="text-nowrap">
+                        <td class="text-nowrap" data-cron-last-run>
+                            {% if job.lastRunAt %}{{ job.lastRunAt|date('Y-m-d H:i') }}{% else %}{{ 'mautic.cron.orchestrator.never'|trans }}{% endif %}
+                        </td>
+                        <td class="text-nowrap" data-cron-duration>
                             {% if job.lastDurationSeconds is not null %}
                                 {{ 'mautic.cron.orchestrator.duration_seconds'|trans({'%seconds%': job.lastDurationSeconds|number_format(1)}) }}
                             {% else %}
@@ -111,17 +113,19 @@
                             {% endif %}
                         </td>
                         <td class="text-nowrap">
-                            <div class="d-inline-flex ai-center flex-nowrap gap-xs">
+                            <div class="d-inline-flex ai-center flex-nowrap gap-xs" data-cron-status>
                                 {% set badge_class = 'label-primary' %}
                                 {% if job.lastRunStatus == 'success' %}
                                     {% set badge_class = 'label-success' %}
-                                {% elseif job.lastRunStatus == 'error' %}
+                                {% elseif job.lastRunStatus == 'error' or job.lastRunStatus == 'timeout' %}
                                     {% set badge_class = 'label-danger' %}
                                 {% elseif job.lastRunStatus == 'running' %}
                                     {% set badge_class = 'label-warning' %}
+                                {% elseif job.lastRunStatus == 'queued' %}
+                                    {% set badge_class = 'label-info' %}
                                 {% endif %}
                                 {% if job.lastRunStatus %}
-                                    <span class="label {{ badge_class }}">{{ job.lastRunStatus }}</span>
+                                    <span class="label {{ badge_class }}" data-cron-badge>{{ ('mautic.cron.orchestrator.status.' ~ job.lastRunStatus)|trans }}</span>
                                     <a href="{{ path('mautic_cron_orchestrator_last_log', { objectId: job.id }) }}"
                                        class="text-muted"
                                        data-toggle="ajaxmodal"
@@ -132,7 +136,7 @@
                                         <i class="ri-information-line ri-lg"></i>
                                     </a>
                                 {% else %}
-                                    <span class="label label-default">{{ 'mautic.cron.orchestrator.pending'|trans }}</span>
+                                    <span class="label label-default" data-cron-badge>{{ 'mautic.cron.orchestrator.pending'|trans }}</span>
                                 {% endif %}
                             </div>
                         </td>
