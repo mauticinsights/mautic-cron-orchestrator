@@ -4,7 +4,7 @@
 
 parameters:
     level: 6
-    phpVersion: 80000
+    phpVersion: 80200
     tmpDir: .phpstan-cache
     treatPhpDocTypesAsCertain: false
     paths:
@@ -13,8 +13,11 @@ parameters:
         - DependencyInjection
         - Entity
         - EventListener
+        - Form
+        - Integration
         - Model
         - Repository
+        - Service
         - Tests
         - MauticCronOrchestratorBundle.php
     bootstrapFiles:
@@ -22,4 +25,7 @@ parameters:
     excludePaths:
         analyse:
             - Config/services.php
+            - Migrations
             - Tests/Stubs
+            - Tests/Acceptance
+            - Tests/Functional

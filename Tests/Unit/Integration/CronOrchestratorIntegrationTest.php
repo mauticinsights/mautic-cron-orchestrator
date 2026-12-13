@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Integration;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Integration;
 
+use MauticPlugin\MauticCronOrchestratorBundle\Form\Type\FeaturesConfigType;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\CronOrchestratorIntegration;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Support\ConfigSupport;
 use PHPUnit\Framework\TestCase;
@@ -32,5 +33,6 @@ final class CronOrchestratorIntegrationTest extends TestCase
         $this->assertNull($support->getConfigFormName());
         $this->assertNull($support->getConfigFormContentTemplate());
         $this->assertNull($support->getSyncConfigFormName());
+        $this->assertSame(FeaturesConfigType::class, $support->getFeatureSettingsConfigFormName());
     }
 }

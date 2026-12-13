@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\EventListener;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\EventListener;
 
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\MenuEvent;

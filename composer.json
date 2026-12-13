@@ -1,7 +1,7 @@
 {
     "name": "mauticinsights/mautic-cron-orchestrator",
-    "description": "Mautic Cron Orchestrator — single cron entry point for Mautic",
-    "version": "7.0.0",
+    "description": "Mautic Cron Orchestrator \u2014 single cron entry point for Mautic",
+    "version": "7.0.1",
     "type": "mautic-plugin",
     "license": "MIT",
     "keywords": [
@@ -13,10 +13,10 @@
         "install-directory-name": "MauticCronOrchestratorBundle"
     },
     "require": {
-        "php": ">=8.1"
+        "php": ">=8.2"
     },
     "suggest": {
-        "mautic/core-lib": "Mautic 6.x core (^6.0) — required in production; not installed in this repo for standalone dev tooling."
+        "mautic/core-lib": "Mautic 7.x core (^7.0) \u2014 required in production; not installed in this repo for standalone GitHub CI."
     },
     "require-dev": {
         "dg/bypass-finals": "^1.9",
@@ -35,7 +35,10 @@
         "symfony/framework-bundle": "^6.4",
         "symfony/http-foundation": "^6.4",
         "symfony/http-kernel": "^6.4",
-        "symfony/process": "^6.4"
+        "symfony/process": "^6.4",
+        "symfony/routing": "^6.4",
+        "symfony/translation-contracts": "^2.5|^3.0",
+        "symfony/validator": "^6.4"
     },
     "autoload": {
         "psr-4": {
@@ -49,22 +52,37 @@
         }
     },
     "scripts": {
-        "cs-fixer": "php-cs-fixer fix",
+        "fixcs": "php-cs-fixer fix --config=.php-cs-fixer.php -v",
+        "cs-fixer": "@fixcs",
         "cs-check": "php-cs-fixer fix --dry-run --diff",
-        "test": "phpunit",
+        "rector": "bash scripts/run-rector.sh",
         "phpstan": "phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=512M",
+        "unit": "phpunit -d memory_limit=2048M --configuration phpunit.xml.dist --testsuite=unit",
+        "functional": "cd ../.. && APP_ENV=test APP_DEBUG=0 KERNEL_CLASS=AppTestKernel bin/phpunit -d memory_limit=2G -c plugins/MauticCronOrchestratorBundle/phpunit.xml.dist --testsuite functional",
+        "e2e": "bash Tests/Acceptance/run-e2e.sh",
+        "phpunit": "@unit",
+        "test": "@unit",
         "ci": [
             "@cs-check",
             "@phpstan",
-            "@test"
+            "@unit"
+        ],
+        "all": [
+            "@rector",
+            "@fixcs",
+            "@phpstan",
+            "@unit",
+            "@functional",
+            "@e2e"
         ]
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
         "platform": {
-            "php": "8.1.0"
+            "php": "8.2.0"
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 0
     }
 }

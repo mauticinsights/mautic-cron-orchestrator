@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Repository;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Repository;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
+use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJobLog;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,7 +53,7 @@ final class CronJobRepositoryTest extends TestCase
         $stuck->setLastRunStatus('running');
 
         $isRunning = 'running' === $stuck->getLastRunStatus();
-        $isOlderThanTimeout = null !== $stuck->getLastRunAt()
+        $isOlderThanTimeout = $stuck->getLastRunAt() instanceof DateTimeInterface
             && $stuck->getLastRunAt() < $now->modify("-{$timeoutMinutes} minutes");
 
         $this->assertTrue($isRunning && $isOlderThanTimeout, 'Job running for >60min must be stuck');
@@ -67,7 +69,7 @@ final class CronJobRepositoryTest extends TestCase
         $fresh->setLastRunStatus('running');
 
         $isStuck = 'running' === $fresh->getLastRunStatus()
-            && null !== $fresh->getLastRunAt()
+            && $fresh->getLastRunAt() instanceof DateTimeInterface
             && $fresh->getLastRunAt() < $now->modify("-{$timeoutMinutes} minutes");
 
         $this->assertFalse($isStuck, 'Job running for 5min must not be stuck');
@@ -85,6 +87,22 @@ final class CronJobRepositoryTest extends TestCase
         $this->assertFalse($isStuck, 'Completed job must not be stuck regardless of age');
     }
 
+    public function testQueuedJobOlderThanTimeoutIsStuckCandidate(): void
+    {
+        $now = new DateTimeImmutable('2026-07-18 12:00:00');
+        $timeoutMinutes = 60;
+
+        $queued = new CronJob();
+        $queued->setLastRunAt($now->modify('-61 minutes'));
+        $queued->setLastRunStatus('queued');
+
+        $isBusy = \in_array($queued->getLastRunStatus(), ['running', 'queued'], true);
+        $isOlderThanTimeout = $queued->getLastRunAt() instanceof DateTimeInterface
+            && $queued->getLastRunAt() < $now->modify("-{$timeoutMinutes} minutes");
+
+        $this->assertTrue($isBusy && $isOlderThanTimeout);
+    }
+
     // ──────────────────────────────────────────────────────────────
     // deleteByPreset — entity state predicate
     // ──────────────────────────────────────────────────────────────
@@ -98,8 +116,8 @@ final class CronJobRepositoryTest extends TestCase
 
         $this->assertSame('custom', $custom->getPreset());
         $this->assertSame('minimal', $minimal->getPreset());
-        $this->assertTrue('minimal' === $minimal->getPreset());
-        $this->assertFalse('minimal' === $custom->getPreset());
+        $this->assertSame('minimal', $minimal->getPreset());
+        $this->assertNotSame('minimal', $custom->getPreset());
     }
 
     public function testManagedPresetFilterKeepsCustomJobs(): void
@@ -124,7 +142,7 @@ final class CronJobRepositoryTest extends TestCase
     public function testCronJobLogReferencesJob(): void
     {
         $job = new CronJob();
-        $log = new \MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJobLog();
+        $log = new CronJobLog();
         $log->setCronJob($job);
 
         $this->assertSame($job, $log->getCronJob());

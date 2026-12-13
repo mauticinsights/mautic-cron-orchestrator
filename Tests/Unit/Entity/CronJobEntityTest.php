@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Entity;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Entity;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,7 @@ final class CronJobEntityTest extends TestCase
         $this->assertInstanceOf(DateTimeImmutable::class, $job->getCreatedAt());
         $this->assertSame($modified, $job->getModifiedAt());
         $job->setLastDurationSeconds(12.5);
-        $this->assertSame(12.5, $job->getLastDurationSeconds());
+        $this->assertEqualsWithDelta(12.5, $job->getLastDurationSeconds(), PHP_FLOAT_EPSILON);
     }
 
     public function testDefaultPresetIsCustomAndEnabled(): void
@@ -46,10 +47,10 @@ final class CronJobEntityTest extends TestCase
         $this->assertSame('custom', $job->getPreset());
         $this->assertTrue($job->isEnabled());
         $this->assertNull($job->getArguments());
-        $this->assertNull($job->getLastRunAt());
+        $this->assertNotInstanceOf(DateTimeInterface::class, $job->getLastRunAt());
         $this->assertNull($job->getLastRunStatus());
         $this->assertNull($job->getLastDurationSeconds());
-        $this->assertNull($job->getModifiedAt());
+        $this->assertNotInstanceOf(DateTimeInterface::class, $job->getModifiedAt());
     }
 
     public function testPresetColumnDistinguishesCustomFromManagedPresets(): void

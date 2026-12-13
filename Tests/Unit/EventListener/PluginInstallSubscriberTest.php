@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\EventListener;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\EventListener;
 
 use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\PluginBundle\Entity\Plugin;
 use Mautic\PluginBundle\Event\PluginInstallEvent;
+use Mautic\PluginBundle\PluginEvents;
 use MauticPlugin\MauticCronOrchestratorBundle\EventListener\PluginInstallSubscriber;
 use MauticPlugin\MauticCronOrchestratorBundle\Model\CronOrchestratorModel;
 use PHPUnit\Framework\TestCase;
@@ -16,7 +17,7 @@ final class PluginInstallSubscriberTest extends TestCase
     public function testSubscribesToPluginInstall(): void
     {
         $events = PluginInstallSubscriber::getSubscribedEvents();
-        $this->assertArrayHasKey(\Mautic\PluginBundle\PluginEvents::ON_PLUGIN_INSTALL, $events);
+        $this->assertArrayHasKey(PluginEvents::ON_PLUGIN_INSTALL, $events);
     }
 
     public function testSeedsDefaultPresetForThisBundle(): void

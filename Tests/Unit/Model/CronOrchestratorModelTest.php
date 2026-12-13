@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Model;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Model;
 
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -108,9 +108,9 @@ final class CronOrchestratorModelTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $repo = $this->createMock(CronJobRepository::class);
         $repo->expects($this->once())->method('deleteManagedPresets');
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
-            [CronJobLog::class, $this->createMock(CronJobLogRepository::class)],
+            [CronJobLog::class, $this->createStub(CronJobLogRepository::class)],
         ]);
         $em->expects($this->never())->method('persist');
         $em->expects($this->never())->method('flush');
@@ -132,8 +132,8 @@ final class CronOrchestratorModelTest extends TestCase
             ->willReturn(0);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
-            [CronJob::class, $this->createMock(CronJobRepository::class)],
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
+            [CronJob::class, $this->createStub(CronJobRepository::class)],
             [CronJobLog::class, $logRepo],
         ]);
 
@@ -149,8 +149,8 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->expects($this->once())->method('deleteOlderThan')->willReturn(5);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
-            [CronJob::class, $this->createMock(CronJobRepository::class)],
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
+            [CronJob::class, $this->createStub(CronJobRepository::class)],
             [CronJobLog::class, $logRepo],
         ]);
 
@@ -172,7 +172,7 @@ final class CronOrchestratorModelTest extends TestCase
         $repo->expects($this->atLeastOnce())->method('save');
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -192,12 +192,12 @@ final class CronOrchestratorModelTest extends TestCase
         $job->setCommand('mautic:fail');
         $job->setFrequencyMinutes(15);
 
-        $repo = $this->createMock(CronJobRepository::class);
+        $repo = $this->createStub(CronJobRepository::class);
         $logRepo = $this->createMock(CronJobLogRepository::class);
         $logRepo->expects($this->once())->method('save');
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -212,9 +212,9 @@ final class CronOrchestratorModelTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $repo = $this->createMock(CronJobRepository::class);
         $repo->expects($this->once())->method('deleteManagedPresets');
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
-            [CronJobLog::class, $this->createMock(CronJobLogRepository::class)],
+            [CronJobLog::class, $this->createStub(CronJobLogRepository::class)],
         ]);
         $em->expects($this->exactly(5))->method('persist');
         $em->expects($this->once())->method('flush');
@@ -282,7 +282,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->method('deleteOlderThan')->willReturn(0);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -312,7 +312,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->method('deleteOlderThan')->willReturn(0);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -341,7 +341,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->expects($this->never())->method('save');
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -377,7 +377,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->expects($this->never())->method('save');
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -414,7 +414,7 @@ final class CronOrchestratorModelTest extends TestCase
         );
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -443,7 +443,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->method('deleteOlderThan')->willReturn(0);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -486,10 +486,59 @@ final class CronOrchestratorModelTest extends TestCase
 
         $reflection = new ReflectionClass($job);
         $id = $reflection->getProperty('id');
-        $id->setAccessible(true);
         $id->setValue($job, 7);
 
         $this->assertFalse($this->createModel()->dispatchJobNow($job));
+    }
+
+    public function testDispatchJobNowReturnsFalseWhenQueued(): void
+    {
+        $job = new CronJob();
+        $job->setName('x');
+        $job->setCommand('mautic:segments:update');
+        $job->setFrequencyMinutes(15);
+        $job->setLastRunStatus('queued');
+
+        $reflection = new ReflectionClass($job);
+        $id = $reflection->getProperty('id');
+        $id->setValue($job, 8);
+
+        $this->assertFalse($this->createModel()->dispatchJobNow($job));
+    }
+
+    public function testDispatchJobNowMarksQueuedBeforeSpawn(): void
+    {
+        $projectDir = $this->createFakeConsoleProject(0);
+        $job = new CronJob();
+        $job->setName('x');
+        $job->setCommand('mautic:segments:update');
+        $job->setFrequencyMinutes(15);
+
+        $reflection = new ReflectionClass($job);
+        $id = $reflection->getProperty('id');
+        $id->setValue($job, 9);
+
+        $repo = $this->createMock(CronJobRepository::class);
+        $repo->expects($this->once())->method('save')->with($this->callback(fn (CronJob $saved): bool => 'queued' === $saved->getLastRunStatus() && $saved->getLastRunAt() instanceof DateTimeInterface));
+
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
+            [CronJob::class, $repo],
+            [CronJobLog::class, $this->createStub(CronJobLogRepository::class)],
+        ]);
+
+        $model = new CronOrchestratorModel($em, new NullLogger(), $projectDir, 60, 30);
+        $this->assertTrue($model->dispatchJobNow($job));
+        $this->assertSame('queued', $job->getLastRunStatus());
+    }
+
+    public function testIsBusyStatus(): void
+    {
+        $model = $this->createModel();
+        $this->assertTrue($model->isBusyStatus('queued'));
+        $this->assertTrue($model->isBusyStatus('running'));
+        $this->assertFalse($model->isBusyStatus('success'));
+        $this->assertFalse($model->isBusyStatus(null));
     }
 
     public function testRunJobByIdReturnsNullWhenMissing(): void
@@ -498,9 +547,9 @@ final class CronOrchestratorModelTest extends TestCase
         $repo->expects($this->once())->method('find')->with(99)->willReturn(null);
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
-            [CronJobLog::class, $this->createMock(CronJobLogRepository::class)],
+            [CronJobLog::class, $this->createStub(CronJobLogRepository::class)],
         ]);
 
         $this->assertNull((new CronOrchestratorModel($em, new NullLogger(), '/tmp', 60, 30))->runJobById(99));
@@ -522,7 +571,7 @@ final class CronOrchestratorModelTest extends TestCase
         $logRepo->expects($this->once())->method('save');
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
             [CronJobLog::class, $logRepo],
         ]);
@@ -537,9 +586,9 @@ final class CronOrchestratorModelTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $repo = $this->createMock(CronJobRepository::class);
         $repo->expects($this->once())->method('deleteManagedPresets');
-        $em->method('getRepository')->willReturnMap([
+        $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
             [CronJob::class, $repo],
-            [CronJobLog::class, $this->createMock(CronJobLogRepository::class)],
+            [CronJobLog::class, $this->createStub(CronJobLogRepository::class)],
         ]);
         $em->expects($this->exactly(10))->method('persist');
         $em->expects($this->once())->method('flush');
@@ -552,7 +601,7 @@ final class CronOrchestratorModelTest extends TestCase
     private function createModel(): CronOrchestratorModel
     {
         return new CronOrchestratorModel(
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             new NullLogger(),
             '/tmp',
             60,

@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Entity;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Entity;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJobLog;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +35,7 @@ final class CronJobLogEntityTest extends TestCase
         $this->assertSame($started, $log->getStartedAt());
         $this->assertSame($finished, $log->getFinishedAt());
         $this->assertSame('success', $log->getStatus());
-        $this->assertSame(12.5, $log->getDurationSeconds());
+        $this->assertEqualsWithDelta(12.5, $log->getDurationSeconds(), PHP_FLOAT_EPSILON);
         $this->assertSame(0, $log->getExitCode());
         $this->assertSame('ok', $log->getOutput());
     }
@@ -44,7 +45,7 @@ final class CronJobLogEntityTest extends TestCase
         $log = new CronJobLog();
         $this->assertSame('running', $log->getStatus());
         $this->assertInstanceOf(DateTimeImmutable::class, $log->getStartedAt());
-        $this->assertNull($log->getFinishedAt());
+        $this->assertNotInstanceOf(DateTimeInterface::class, $log->getFinishedAt());
         $this->assertNull($log->getDurationSeconds());
         $this->assertNull($log->getExitCode());
         $this->assertNull($log->getOutput());

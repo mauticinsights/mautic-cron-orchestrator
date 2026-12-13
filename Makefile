@@ -37,10 +37,10 @@ all:
 	make test
 
 test: install
-	$(PHPUNIT)
+	$(PHPUNIT) -d memory_limit=2048M --configuration phpunit.xml.dist --testsuite=unit
 
 test-coverage: install
-	$(PHPUNIT) --coverage-text
+	$(PHPUNIT) -d memory_limit=2048M --configuration phpunit.xml.dist --testsuite=unit --coverage-text
 
 ci: install
 	$(COMPOSER) run-script ci

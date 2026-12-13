@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\DependencyInjection;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\DependencyInjection;
 
 use MauticPlugin\MauticCronOrchestratorBundle\DependencyInjection\MauticCronOrchestratorExtension;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +21,6 @@ final class MauticCronOrchestratorExtensionTest extends TestCase
         $this->assertArrayHasKey('paths', $twig[0]);
         $paths = $twig[0]['paths'];
         $this->assertContains('MauticCronOrchestratorBundle', $paths);
-        $this->assertTrue(is_dir(array_key_first($paths) ?: ''));
+        $this->assertDirectoryExists(array_key_first($paths) ?: '');
     }
 }

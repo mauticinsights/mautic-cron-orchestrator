@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Repository;
+namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Unit\Repository;
 
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJobLog;

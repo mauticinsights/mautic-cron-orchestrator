@@ -1,0 +1,16 @@
+actor: AcceptanceTester
+path: Acceptance
+modules:
+  enabled:
+    - Asserts
+    - WebDriver:
+        url: "https://web:443"
+        host: selenium-chrome
+        browser: chrome
+        port: 4444
+        window_size: maximize
+        capabilities:
+          "goog:chromeOptions":
+            args:
+              - "--ignore-certificate-errors"
+              - "--disable-dev-shm-usage"
