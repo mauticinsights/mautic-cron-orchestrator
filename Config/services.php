@@ -5,9 +5,12 @@ declare(strict_types=1);
 use Mautic\CoreBundle\DependencyInjection\MauticCoreExtension;
 use MauticPlugin\MauticCronOrchestratorBundle\Command\CronRunCommand;
 use MauticPlugin\MauticCronOrchestratorBundle\Controller\CronController;
+use MauticPlugin\MauticCronOrchestratorBundle\Controller\PublicRunController;
+use MauticPlugin\MauticCronOrchestratorBundle\Form\Type\FeaturesConfigType;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\CronOrchestratorIntegration;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Support\ConfigSupport;
 use MauticPlugin\MauticCronOrchestratorBundle\Model\CronOrchestratorModel;
+use MauticPlugin\MauticCronOrchestratorBundle\Service\FailureAlertNotifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return function (ContainerConfigurator $configurator): void {
@@ -34,4 +37,7 @@ return function (ContainerConfigurator $configurator): void {
 
     $services->set(CronRunCommand::class);
     $services->set(CronController::class);
+    $services->set(PublicRunController::class);
+    $services->set(FeaturesConfigType::class)->tag('form.type');
+    $services->set(FailureAlertNotifier::class);
 };

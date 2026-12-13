@@ -7,8 +7,9 @@ namespace MauticPlugin\MauticCronOrchestratorBundle\Entity;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\ORM\Mapping as ORM;
+use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
 
-#[ORM\Entity(repositoryClass: \MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository::class)]
+#[ORM\Entity(repositoryClass: CronJobRepository::class)]
 #[ORM\Table(name: 'cron_job')]
 class CronJob
 {
@@ -43,6 +44,9 @@ class CronJob
 
     #[ORM\Column(type: 'float', nullable: true)]
     private ?float $lastDurationSeconds = null;
+
+    #[ORM\Column(type: 'boolean')]
+    private bool $failureAlertActive = false;
 
     #[ORM\Column(type: 'datetime')]
     private DateTimeInterface $createdAt;
@@ -148,6 +152,16 @@ class CronJob
     public function setLastDurationSeconds(?float $lastDurationSeconds): void
     {
         $this->lastDurationSeconds = $lastDurationSeconds;
+    }
+
+    public function isFailureAlertActive(): bool
+    {
+        return $this->failureAlertActive;
+    }
+
+    public function setFailureAlertActive(bool $failureAlertActive): void
+    {
+        $this->failureAlertActive = $failureAlertActive;
     }
 
     public function getCreatedAt(): DateTimeInterface
