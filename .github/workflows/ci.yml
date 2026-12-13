@@ -27,17 +27,18 @@ jobs:
           php-version: '8.2'
           tools: composer:v2
           coverage: none
+          extensions: mbstring, xml, iconv, imap, zip, pdo_sqlite
 
       - name: Cache Composer
         uses: actions/cache@v5
         with:
           path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer update --no-interaction --prefer-dist
 
       - name: Run PHP CS Fixer (dry-run)
         run: vendor/bin/php-cs-fixer fix --config .php-cs-fixer.php --dry-run --diff
@@ -54,17 +55,18 @@ jobs:
           php-version: '8.2'
           tools: composer:v2
           coverage: none
+          extensions: mbstring, xml, iconv, imap, zip, pdo_sqlite
 
       - name: Cache Composer
         uses: actions/cache@v5
         with:
           path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer update --no-interaction --prefer-dist
 
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=512M
@@ -81,18 +83,18 @@ jobs:
           php-version: '8.2'
           tools: composer:v2
           coverage: none
-          extensions: mbstring, xml, pdo_sqlite
+          extensions: mbstring, xml, iconv, imap, zip, pdo_sqlite
 
       - name: Cache Composer
         uses: actions/cache@v5
         with:
           path: ~/.composer/cache
-          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.json') }}
           restore-keys: |
             composer-${{ runner.os }}-
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer update --no-interaction --prefer-dist
 
       - name: Run PHPUnit
         run: vendor/bin/phpunit -d memory_limit=2048M --configuration phpunit.xml.dist --fail-on-warning --testsuite=unit
