@@ -38,6 +38,9 @@ parameters:
         - identifier: missingType.generics
         - identifier: function.alreadyNarrowedType
         - identifier: instanceof.alwaysTrue
+        -
+            identifier: missingType.iterableValue
+            path: Controller/*
         # Doctrine assigns $id via reflection / DB hydration.
         -
             identifier: property.unusedType

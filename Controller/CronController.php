@@ -32,7 +32,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 class CronController extends FormController
 {
-    public function indexAction(Request $request, Config $config): Response
+    public function indexAction(Request $request, Config $config): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -66,7 +66,7 @@ class CronController extends FormController
         ]);
     }
 
-    public function lastLogAction(Config $config, int|string $objectId): Response
+    public function lastLogAction(Config $config, int|string $objectId): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -91,7 +91,7 @@ class CronController extends FormController
         ]);
     }
 
-    public function editAction(Request $request, Config $config, int|string $objectId = 0): Response
+    public function editAction(Request $request, Config $config, int|string $objectId = 0): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -191,7 +191,7 @@ class CronController extends FormController
         ]);
     }
 
-    public function toggleAction(Config $config, int|string $objectId): Response
+    public function toggleAction(Config $config, int|string $objectId): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -209,7 +209,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function runNowAction(Config $config, int|string $objectId, CronOrchestratorModel $orchestrator): Response
+    public function runNowAction(Config $config, int|string $objectId, CronOrchestratorModel $orchestrator): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -229,7 +229,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function deleteAction(Config $config, int|string $objectId): Response
+    public function deleteAction(Config $config, int|string $objectId): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -245,7 +245,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function batchDeleteAction(Request $request, Config $config): Response
+    public function batchDeleteAction(Request $request, Config $config): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -261,7 +261,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function batchEnableAction(Request $request, Config $config): Response
+    public function batchEnableAction(Request $request, Config $config): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -277,7 +277,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function batchDisableAction(Request $request, Config $config): Response
+    public function batchDisableAction(Request $request, Config $config): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
@@ -293,7 +293,7 @@ class CronController extends FormController
         return $this->redirectToRoute('mautic_cron_orchestrator_index');
     }
 
-    public function applyPresetAction(Config $config, string $preset, CronOrchestratorModel $orchestrator): Response
+    public function applyPresetAction(Config $config, string $preset, CronOrchestratorModel $orchestrator): Response|array
     {
         if (!$this->security->isAdmin() || !$config->isPublished()) {
             return $this->accessDenied();
