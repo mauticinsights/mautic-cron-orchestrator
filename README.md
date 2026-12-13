@@ -15,7 +15,7 @@ A plugin for Mautic that replaces dozens of system cron entries with a **single*
 - manual **Run now** marks the job **queued**, starts it in the background, then **running** when the CLI worker picks it up
 - last-run status badge on the list; **Show log** opens an info dialog (loads on open)
 - **Failure email alerts** (Plugins → Features): email on first failure, one recovery mail when the job succeeds again (default ON). Optional recipients override; empty = all published admins. Mail includes a link to the plugin settings.
-- **HTTP run URL** (Features): secret hash in the path, regenerable; returns **HTTP 202** then runs due jobs like `mautic:cron:run` (CLI cron still preferred)
+- **HTTP run URL** (Features): when CLI cron is unavailable, call the secret URL on a schedule (usually every 5–15 minutes, or **every minute** if any job runs more often than every 5 minutes); returns **HTTP 202** then runs due jobs like `mautic:cron:run`. Hash is regenerable and may appear in access logs — **CLI cron is still preferred**
 - log retention cleanup via plugin settings / `mautic:cron:run --cleanup-only`
 
 ## Requirements
@@ -133,6 +133,10 @@ Useful options:
 php bin/console mautic:cron:run --dry-run
 php bin/console mautic:cron:run --cleanup-only
 ```
+
+### HTTP cron (alternative)
+
+If you cannot use CLI, copy the **HTTP run URL** from **Plugins → Cron Orchestrator → Features** and schedule it with your hosting HTTP cron. Poll **every 5–15 minutes** in most cases, or **every minute** when any enabled job has a frequency shorter than 5 minutes (preset jobs are often 15–25 minutes). The response is **HTTP 202** immediately; due jobs then run like `mautic:cron:run`. Regenerating the hash invalidates the old URL.
 
 ## Usage
 
