@@ -8,7 +8,6 @@ use Mautic\CoreBundle\Form\Type\YesNoButtonGroupType;
 use Mautic\EmailBundle\Validator\MultipleEmailsValid;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Config;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -72,9 +71,11 @@ final class FeaturesConfigType extends AbstractType
                 'label_attr' => ['class' => 'control-label'],
                 'attr' => [
                     'class' => 'form-control',
-                    'rows' => 3,
+                    'rows' => 4,
+                    'style' => 'min-height: 6rem;',
                     'placeholder' => 'admin@example.com, ops@example.com',
-                    'data-show-on' => '{"integration_featuresettings_integration_admin_failure_alerts_1":"checked"}',
+                    // Must match Yes radio id under integration_config Features tab.
+                    'data-show-on' => '{"integration_config_featureSettings_integration_admin_failure_alerts_1":"checked"}',
                 ],
                 'constraints' => [
                     new MultipleEmailsValid(),
@@ -94,6 +95,8 @@ final class FeaturesConfigType extends AbstractType
             $httpRunUrl = '';
         }
 
+        $regenerateUrl = $this->urlGenerator->generate('mautic_cron_orchestrator_regenerate_http_token');
+
         $builder->add(
             'http_run_url',
             TextType::class,
@@ -106,26 +109,10 @@ final class FeaturesConfigType extends AbstractType
                 'label_attr' => ['class' => 'control-label'],
                 'data' => $httpRunUrl,
                 'attr' => [
-                    'class' => 'form-control',
+                    'class' => 'form-control cron-orchestrator-http-run-url',
                     'readonly' => true,
-                    'id' => 'cron-orchestrator-http-run-url',
+                    'data-regenerate-url' => $regenerateUrl,
                     'onclick' => 'this.setSelectionRange(0, this.value.length);',
-                ],
-            ]
-        );
-
-        $regenerateUrl = $this->urlGenerator->generate('mautic_cron_orchestrator_regenerate_http_token');
-        $builder->add(
-            'regenerate_http_run_token',
-            ButtonType::class,
-            [
-                'label' => 'mautic.cron.orchestrator.features.http_run_url.regenerate',
-                'mapped' => false,
-                'translation_domain' => 'messages',
-                'attr' => [
-                    'class' => 'btn btn-default btn-sm mt-xs',
-                    'data-url' => $regenerateUrl,
-                    'onclick' => "return (function(btn){btn.disabled=true;mQuery.ajax({url:btn.getAttribute('data-url'),type:'POST',dataType:'json',headers:{'X-CSRF-Token':(typeof mauticAjaxCsrf!=='undefined'?mauticAjaxCsrf:'')},success:function(r){var i=document.getElementById('cron-orchestrator-http-run-url');if(i&&r&&r.url){i.value=r.url;}btn.disabled=false;},error:function(){btn.disabled=false;}});return false;})(this);",
                 ],
             ]
         );

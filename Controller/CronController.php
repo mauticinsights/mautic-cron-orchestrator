@@ -359,7 +359,8 @@ class CronController extends FormController
 
     public function regenerateHttpTokenAction(Config $config, UrlGeneratorInterface $urlGenerator): JsonResponse
     {
-        if (!$this->security->isAdmin() || !$config->isPublished()) {
+        // Allow while configuring (before publish); only admins may rotate the secret.
+        if (!$this->security->isAdmin()) {
             return new JsonResponse(['error' => 'access denied'], Response::HTTP_FORBIDDEN);
         }
 

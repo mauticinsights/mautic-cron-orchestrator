@@ -1,0 +1,61 @@
+{#
+  Field-specific rows for Cron Orchestrator Features tab.
+  Puts help text in the right (widget) column instead of under the left label.
+  HTTP run URL is full-width with Regenerate + Copy actions under the field.
+#}
+{% block _integration_config_featureSettings_integration_admin_failure_alerts_row %}
+    {{ block('cron_orchestrator_feature_row') }}
+{% endblock %}
+
+{% block _integration_config_featureSettings_integration_failure_alert_emails_row %}
+    {{ block('cron_orchestrator_feature_row') }}
+{% endblock %}
+
+{% block _integration_config_featureSettings_integration_http_run_url_row %}
+    {% set hasErrors = form.vars.errors|length %}
+    {% set feedbackClass = hasErrors > 0 ? ' has-error' : '' %}
+    {% set urlFieldId = form.vars.id %}
+    <div class="row form-group">
+        <div class="col-12{{ feedbackClass }}">
+            {{ form_label(form, label) }}
+            {{ form_widget(form) }}
+            {{ form_help(form) }}
+            {{ form_errors(form) }}
+            <div class="cron-orchestrator-http-run-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+                <button
+                    type="button"
+                    id="cron-orchestrator-regenerate-hash"
+                    class="btn btn-default btn-sm"
+                    data-url="{{ form.vars.attr['data-regenerate-url']|default('') }}"
+                    data-target-id="{{ urlFieldId }}"
+                    data-csrf-token="{{ securityGetCsrfToken('mautic_ajax_post') }}"
+                    onclick="return (function(btn){var url=btn.getAttribute('data-url');var tid=btn.getAttribute('data-target-id');var csrf=btn.getAttribute('data-csrf-token')||(typeof mauticAjaxCsrf!=='undefined'?mauticAjaxCsrf:'');if(!url||!tid){return false;}btn.disabled=true;fetch(url,{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':csrf,'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}}).then(function(res){return res.json().then(function(r){if(!res.ok||!r||!r.url){throw new Error('regen failed');}var i=document.getElementById(tid);if(i){i.value=r.url;i.dispatchEvent(new Event('input',{bubbles:true}));}btn.disabled=false;});}).catch(function(){btn.disabled=false;});return false;})(this);"
+                >{{ 'mautic.cron.orchestrator.features.http_run_url.regenerate'|trans }}</button>
+                <button
+                    type="button"
+                    id="cron-orchestrator-copy-url"
+                    class="btn btn-default btn-sm"
+                    data-target-id="{{ urlFieldId }}"
+                    onclick="return (function(btn){var tid=btn.getAttribute('data-target-id');var i=tid?document.getElementById(tid):null;if(!i){return false;}i.focus();i.setSelectionRange(0,i.value.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(i.value);}return false;})(this);"
+                >{{ 'mautic.cron.orchestrator.features.http_run_url.copy'|trans }}</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block cron_orchestrator_feature_row %}
+    {% set hasErrors = form.vars.errors|length %}
+    {% set feedbackClass = hasErrors > 0 ? ' has-error' : '' %}
+    <div class="row form-group">
+        <div class="col-md-4">
+            {{ form_label(form, label) }}
+        </div>
+        <div class="col-md-8">
+            <div class="{{ feedbackClass }}">
+                {{ form_widget(form) }}
+                {{ form_help(form) }}
+                {{ form_errors(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

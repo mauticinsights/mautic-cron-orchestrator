@@ -23,6 +23,9 @@ class MauticCronOrchestratorExtension extends Extension implements PrependExtens
             'paths' => [
                 $views => 'MauticCronOrchestratorBundle',
             ],
+            'form_themes' => [
+                '@MauticCronOrchestratorBundle/FormTheme/features_layout.html.twig',
+            ],
         ]);
     }
 

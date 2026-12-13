@@ -22,5 +22,10 @@ final class MauticCronOrchestratorExtensionTest extends TestCase
         $paths = $twig[0]['paths'];
         $this->assertContains('MauticCronOrchestratorBundle', $paths);
         $this->assertDirectoryExists(array_key_first($paths) ?: '');
+        $this->assertArrayHasKey('form_themes', $twig[0]);
+        $this->assertContains(
+            '@MauticCronOrchestratorBundle/FormTheme/features_layout.html.twig',
+            $twig[0]['form_themes'],
+        );
     }
 }
