@@ -11,6 +11,7 @@ use Mautic\UserBundle\Entity\UserRepository;
 use Mautic\UserBundle\Model\UserModel;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Config;
+use MauticPlugin\MauticCronOrchestratorBundle\Integration\CronOrchestratorIntegration;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -55,7 +56,7 @@ final readonly class FailureAlertNotifier
                     '%command%' => $job->getCommand(),
                     '%status%' => $status,
                     '%time%' => $job->getLastRunAt() instanceof DateTimeInterface ? $job->getLastRunAt()->format('Y-m-d H:i:s') : '-',
-                    '%link%' => $this->jobsListLinkHtml(),
+                    '%link%' => $this->pluginSettingsLinkHtml(),
                 ]),
             );
             $job->setFailureAlertActive(true);
@@ -72,7 +73,7 @@ final readonly class FailureAlertNotifier
                     '%name%' => $job->getName(),
                     '%command%' => $job->getCommand(),
                     '%time%' => $job->getLastRunAt() instanceof DateTimeInterface ? $job->getLastRunAt()->format('Y-m-d H:i:s') : '-',
-                    '%link%' => $this->jobsListLinkHtml(),
+                    '%link%' => $this->pluginSettingsLinkHtml(),
                 ]),
             );
             $job->setFailureAlertActive(false);
@@ -104,14 +105,14 @@ final readonly class FailureAlertNotifier
         return array_values(array_unique($emails));
     }
 
-    private function jobsListLinkHtml(): string
+    private function pluginSettingsLinkHtml(): string
     {
         $url = $this->router->generate(
-            'mautic_cron_orchestrator_index',
-            [],
+            'mautic_integration_config',
+            ['integration' => CronOrchestratorIntegration::NAME],
             UrlGeneratorInterface::ABSOLUTE_URL
         );
-        $label = $this->translator->trans('mautic.cron.orchestrator.email.jobs_link');
+        $label = $this->translator->trans('mautic.cron.orchestrator.email.plugin_settings_link');
 
         return '<a href="'.htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'">'
             .htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')

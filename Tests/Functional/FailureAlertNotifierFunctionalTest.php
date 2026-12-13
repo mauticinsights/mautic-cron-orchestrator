@@ -34,7 +34,7 @@ final class FailureAlertNotifierFunctionalTest extends MauticMysqlTestCase
         $raw = $this->singleMessage();
         $this->assertStringContainsString('ops@example.com', $raw);
         $this->assertStringNotContainsString('admin@yoursite.com', $raw);
-        $this->assertStringContainsString('/s/cron', $raw);
+        $this->assertStringContainsString('/s/integration/CronOrchestrator/config', $raw);
     }
 
     public function testEmptyRecipientsEmailPublishedAdminsOnly(): void
@@ -49,7 +49,7 @@ final class FailureAlertNotifierFunctionalTest extends MauticMysqlTestCase
         $this->assertStringContainsString('admin@yoursite.com', $raw);
         $this->assertStringContainsString('ops-admin@example.com', $raw);
         $this->assertStringNotContainsString('hidden-admin@example.com', $raw);
-        $this->assertStringContainsString('/s/cron', $raw);
+        $this->assertStringContainsString('/s/integration/CronOrchestrator/config', $raw);
     }
 
     public function testDisabledToggleSendsNoMail(): void
@@ -78,7 +78,7 @@ final class FailureAlertNotifierFunctionalTest extends MauticMysqlTestCase
         $notifier->notifyJobOutcome($job);
         $this->assertFalse($job->isFailureAlertActive());
         $this->assertCount(2, self::getMailerMessages());
-        $this->assertStringContainsString('/s/cron', $this->singleMessage(1));
+        $this->assertStringContainsString('/s/integration/CronOrchestrator/config', $this->singleMessage(1));
     }
 
     private function ensurePluginPublished(): void

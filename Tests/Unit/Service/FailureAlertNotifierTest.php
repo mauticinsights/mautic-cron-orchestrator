@@ -35,7 +35,8 @@ final class FailureAlertNotifierTest extends TestCase
                 ['ops@example.com'],
                 'mautic.cron.orchestrator.email.failure.subject',
                 $this->callback(static fn (string $body): bool => str_contains($body, '<a href=')
-                    && str_contains($body, 'mautic.cron.orchestrator.email.jobs_link')),
+                    && str_contains($body, 'mautic.cron.orchestrator.email.plugin_settings_link')
+                    && str_contains($body, '/s/integration/CronOrchestrator/config')),
             );
 
         $notifier = $this->notifier($config, $userModel, $this->expectingSave($job));
@@ -212,8 +213,12 @@ final class FailureAlertNotifierTest extends TestCase
 
         $router = $this->createMock(RouterInterface::class);
         $router->method('generate')
-            ->with('mautic_cron_orchestrator_index', [], UrlGeneratorInterface::ABSOLUTE_URL)
-            ->willReturn('https://example.test/s/cron');
+            ->with(
+                'mautic_integration_config',
+                ['integration' => 'CronOrchestrator'],
+                UrlGeneratorInterface::ABSOLUTE_URL,
+            )
+            ->willReturn('https://example.test/s/integration/CronOrchestrator/config');
 
         if (!$userRepository instanceof UserRepository) {
             $userRepository = $this->createMock(UserRepository::class);
