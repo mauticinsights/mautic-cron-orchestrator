@@ -24,7 +24,13 @@ trait CronOrchestratorAcceptanceTrait
 
     protected function openCronConfig(AcceptanceTester $I): void
     {
-        $I->amOnPage(self::CONFIG_URL);
+        // JS navigation avoids WebDriver full page-load waits that flake with Chrome renderer timeouts.
+        $I->executeJS('window.location.assign('.json_encode(self::CONFIG_URL).');');
+        $I->waitForJS(
+            'return document.readyState === "complete"'
+            .' && !!document.querySelector(\'form[name="integration_config"]\');',
+            AcceptanceTester::TIMEOUT
+        );
         $I->waitForElementVisible('form[name="integration_config"]', AcceptanceTester::TIMEOUT);
     }
 

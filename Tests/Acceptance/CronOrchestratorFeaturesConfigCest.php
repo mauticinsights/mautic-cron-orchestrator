@@ -22,7 +22,6 @@ final class CronOrchestratorFeaturesConfigCest
     {
         $this->openCronConfig($I);
         $this->ensurePluginPublished($I);
-        $this->saveCronConfig($I);
         $this->openFeaturesTab($I);
 
         $I->seeElement('#integration_config_featureSettings_integration_admin_failure_alerts_label');
@@ -32,6 +31,8 @@ final class CronOrchestratorFeaturesConfigCest
         $I->seeElement('#cron-orchestrator-copy-url');
         $I->see('Regenerate hash', '#cron-orchestrator-regenerate-hash');
         $I->see('Copy to clipboard', '#cron-orchestrator-copy-url');
+        $I->see('or all admin users if that field is empty');
+        $I->see('Leave empty to email every published admin user');
 
         $before = (string) $I->grabValueFrom(self::HTTP_URL_FIELD);
         Assert::assertNotSame('', $before);

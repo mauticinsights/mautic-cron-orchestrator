@@ -6,14 +6,19 @@ namespace MauticPlugin\MauticCronOrchestratorBundle\Service;
 
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Mautic\UserBundle\Entity\User;
+use Mautic\UserBundle\Entity\UserRepository;
 use Mautic\UserBundle\Model\UserModel;
 use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Config;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Sends edge-triggered failure / recovery emails to addresses from Features settings.
+ * Edge-triggered failure / recovery emails when Failure email alerts is enabled.
+ * Custom recipients override; empty recipients → all published admin users.
  */
 final readonly class FailureAlertNotifier
 {
@@ -22,6 +27,8 @@ final readonly class FailureAlertNotifier
         private UserModel $userModel,
         private TranslatorInterface $translator,
         private EntityManagerInterface $em,
+        private RouterInterface $router,
+        private UserRepository $userRepository,
     ) {
     }
 
@@ -31,7 +38,7 @@ final readonly class FailureAlertNotifier
             return;
         }
 
-        $emails = $this->config->getFailureAlertEmails();
+        $emails = $this->resolveRecipients();
         if ([] === $emails) {
             return;
         }
@@ -48,6 +55,7 @@ final readonly class FailureAlertNotifier
                     '%command%' => $job->getCommand(),
                     '%status%' => $status,
                     '%time%' => $job->getLastRunAt() instanceof DateTimeInterface ? $job->getLastRunAt()->format('Y-m-d H:i:s') : '-',
+                    '%link%' => $this->jobsListLinkHtml(),
                 ]),
             );
             $job->setFailureAlertActive(true);
@@ -64,11 +72,50 @@ final readonly class FailureAlertNotifier
                     '%name%' => $job->getName(),
                     '%command%' => $job->getCommand(),
                     '%time%' => $job->getLastRunAt() instanceof DateTimeInterface ? $job->getLastRunAt()->format('Y-m-d H:i:s') : '-',
+                    '%link%' => $this->jobsListLinkHtml(),
                 ]),
             );
             $job->setFailureAlertActive(false);
             $this->cronJobRepository()->save($job);
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resolveRecipients(): array
+    {
+        $configured = $this->config->getFailureAlertEmails();
+        if ([] !== $configured) {
+            return $configured;
+        }
+
+        $emails = [];
+        foreach ($this->userRepository->getAllAdminUsers() as $user) {
+            if (!$user instanceof User || !$user->isPublished()) {
+                continue;
+            }
+            $email = $user->getEmail();
+            if (\is_string($email) && '' !== $email) {
+                $emails[] = $email;
+            }
+        }
+
+        return array_values(array_unique($emails));
+    }
+
+    private function jobsListLinkHtml(): string
+    {
+        $url = $this->router->generate(
+            'mautic_cron_orchestrator_index',
+            [],
+            UrlGeneratorInterface::ABSOLUTE_URL
+        );
+        $label = $this->translator->trans('mautic.cron.orchestrator.email.jobs_link');
+
+        return '<a href="'.htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'">'
+            .htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            .'</a>';
     }
 
     /**

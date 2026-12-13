@@ -12,6 +12,7 @@ modules:
         restart: true
         pageload_timeout: 120
         capabilities:
+          "pageLoadStrategy": "eager"
           "goog:chromeOptions":
             args:
               - "--ignore-certificate-errors"
@@ -19,3 +20,5 @@ modules:
               - "--disable-gpu"
               - "--no-sandbox"
               - "--window-size=1440,900"
+              - "--disable-background-networking"
+              - "--disable-extensions"

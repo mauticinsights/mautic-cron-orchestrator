@@ -277,10 +277,43 @@ class MultipleEmailsValid extends Constraint
 {
 }
 
+namespace Mautic\UserBundle\Entity;
+
+class User
+{
+    public function isPublished(): bool
+    {
+        return true;
+    }
+
+    public function getEmail(): ?string
+    {
+        return null;
+    }
+}
+
+class UserRepository
+{
+    /**
+     * @return list<User>
+     */
+    public function getAllAdminUsers(): array
+    {
+        return [];
+    }
+}
+
 namespace Mautic\UserBundle\Model;
+
+use Mautic\UserBundle\Entity\UserRepository;
 
 class UserModel
 {
+    public function getRepository(): UserRepository
+    {
+        return new UserRepository();
+    }
+
     /**
      * @param list<string> $emailAddresses
      */

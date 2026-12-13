@@ -15,7 +15,7 @@ A plugin for Mautic that replaces dozens of system cron entries with a **single*
 - manual **Run now** marks the job **queued**, starts it in the background, then **running** when the CLI worker picks it up
 - list status badges (and edit-page recent logs) refresh every full minute + ~5 seconds without reloading forms
 - last-run status with an info dialog (fresh AJAX load on open); recent run history on the job edit page
-- **Failure email alerts** (Plugins → Features): optional comma-separated recipients; email on first failure, one recovery mail when the job succeeds again (default ON; empty recipients = no mail)
+- **Failure email alerts** (Plugins → Features): email on first failure, one recovery mail when the job succeeds again (default ON). Optional recipients override; empty = all published admins. Mail includes a link to the cron job list.
 - **HTTP run URL** (Features): secret hash in the path, regenerable; returns **HTTP 202** then runs due jobs like `mautic:cron:run` (CLI cron still preferred)
 - log retention cleanup via plugin settings / `mautic:cron:run --cleanup-only`
 
