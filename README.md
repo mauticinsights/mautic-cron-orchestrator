@@ -12,8 +12,11 @@ A plugin for Mautic that replaces dozens of system cron entries with a **single*
 - ships presets (**Minimal** / **Standard** / **Full**) plus an empty **Custom** mode; switching presets never deletes your custom jobs
 - admin list with search, name sorting, preset badges, and campaign-style on/off toggles
 - batch enable / disable / delete for selected jobs
-- manual **Run now** starts the job in the background so the UI returns immediately
-- last-run status with an info dialog showing command output; recent run history on the job edit page
+- manual **Run now** marks the job **queued**, starts it in the background, then **running** when the CLI worker picks it up
+- list status badges (and edit-page recent logs) refresh every full minute + ~5 seconds without reloading forms
+- last-run status with an info dialog (fresh AJAX load on open); recent run history on the job edit page
+- **Failure email alerts** (Plugins → Features): optional comma-separated recipients; email on first failure, one recovery mail when the job succeeds again (default ON; empty recipients = no mail)
+- **HTTP run URL** (Features): secret hash in the path, regenerable; returns **HTTP 202** then runs due jobs like `mautic:cron:run` (CLI cron still preferred)
 - log retention cleanup via plugin settings / `mautic:cron:run --cleanup-only`
 
 ## Requirements
@@ -154,11 +157,24 @@ Core segment/campaign frequencies are staggered (15 / 20 / 25 min). Every preset
 
 ## Development
 
+### GitHub / standalone (no Mautic tree)
+
 ```bash
 composer install
-make ci          # cs-check + phpstan + phpunit
-make all         # cs-fixer + phpstan + test
+composer ci          # cs-check + phpstan + unit
 ```
+
+### In-Mautic (`plugins/MauticCronOrchestratorBundle`)
+
+```bash
+composer unit        # PHPUnit unit suite
+composer functional  # needs AppTestKernel / Mautic root
+composer e2e         # Codeception + Selenium (see Tests/Acceptance/run-e2e.sh)
+composer rector      # uses Mautic root bin/rector
+composer all         # rector + fixcs + phpstan + unit + functional + e2e (no DoD)
+```
+
+After upgrading the plugin in Mautic, run **Install/Upgrade Plugins** so IntegrationsBundle migrations add `failure_alert_active` on `cron_job`.
 
 ## License
 
