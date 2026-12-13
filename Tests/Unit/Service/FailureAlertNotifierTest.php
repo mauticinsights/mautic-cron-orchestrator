@@ -10,6 +10,7 @@ use MauticPlugin\MauticCronOrchestratorBundle\Entity\CronJob;
 use MauticPlugin\MauticCronOrchestratorBundle\Integration\Config;
 use MauticPlugin\MauticCronOrchestratorBundle\Repository\CronJobRepository;
 use MauticPlugin\MauticCronOrchestratorBundle\Service\FailureAlertNotifier;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -28,7 +29,11 @@ final class FailureAlertNotifierTest extends TestCase
         $config->method('isAdminFailureAlertsEnabled')->willReturn(true);
         $config->method('getFailureAlertEmails')->willReturn(['ops@example.com']);
 
-        $userModel = new UserModel();
+        $userModel = $this->createMock(UserModel::class);
+        $userModel->expects($this->once())
+            ->method('sendMailToEmailAddresses')
+            ->with(['ops@example.com'], $this->anything(), $this->anything());
+
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
@@ -41,8 +46,6 @@ final class FailureAlertNotifierTest extends TestCase
         (new FailureAlertNotifier($config, $userModel, $translator, $em))->notifyJobOutcome($job);
 
         $this->assertTrue($job->isFailureAlertActive());
-        $this->assertCount(1, $userModel->sent);
-        $this->assertSame(['ops@example.com'], $userModel->sent[0]['emails']);
     }
 
     public function testSecondFailureDoesNotSend(): void
@@ -58,15 +61,16 @@ final class FailureAlertNotifierTest extends TestCase
         $config->method('isAdminFailureAlertsEnabled')->willReturn(true);
         $config->method('getFailureAlertEmails')->willReturn(['ops@example.com']);
 
-        $userModel = new UserModel();
+        /** @var UserModel&MockObject $userModel */
+        $userModel = $this->createMock(UserModel::class);
+        $userModel->expects($this->never())->method('sendMailToEmailAddresses');
+
         $translator = $this->createStub(TranslatorInterface::class);
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects($this->never())->method('getRepository');
 
         (new FailureAlertNotifier($config, $userModel, $translator, $em))->notifyJobOutcome($job);
-
-        $this->assertSame([], $userModel->sent);
     }
 
     public function testRecoverySendsOnceAndClearsFlag(): void
@@ -82,7 +86,9 @@ final class FailureAlertNotifierTest extends TestCase
         $config->method('isAdminFailureAlertsEnabled')->willReturn(true);
         $config->method('getFailureAlertEmails')->willReturn(['ops@example.com']);
 
-        $userModel = new UserModel();
+        $userModel = $this->createMock(UserModel::class);
+        $userModel->expects($this->once())->method('sendMailToEmailAddresses');
+
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
@@ -95,7 +101,6 @@ final class FailureAlertNotifierTest extends TestCase
         (new FailureAlertNotifier($config, $userModel, $translator, $em))->notifyJobOutcome($job);
 
         $this->assertFalse($job->isFailureAlertActive());
-        $this->assertCount(1, $userModel->sent);
     }
 
     public function testNoEmailsMeansNoSend(): void
@@ -110,13 +115,15 @@ final class FailureAlertNotifierTest extends TestCase
         $config->method('isAdminFailureAlertsEnabled')->willReturn(true);
         $config->method('getFailureAlertEmails')->willReturn([]);
 
-        $userModel = new UserModel();
+        /** @var UserModel&MockObject $userModel */
+        $userModel = $this->createMock(UserModel::class);
+        $userModel->expects($this->never())->method('sendMailToEmailAddresses');
+
         $translator = $this->createStub(TranslatorInterface::class);
         $em = $this->createStub(EntityManagerInterface::class);
 
         (new FailureAlertNotifier($config, $userModel, $translator, $em))->notifyJobOutcome($job);
 
-        $this->assertSame([], $userModel->sent);
         $this->assertFalse($job->isFailureAlertActive());
     }
 }

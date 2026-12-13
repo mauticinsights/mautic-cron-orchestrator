@@ -114,7 +114,7 @@ class CronJobRepository extends EntityRepository
     }
 
     /**
-     * @param int[] $ids
+     * @param array<int|string> $ids
      */
     public function deleteByIds(array $ids): int
     {
@@ -134,7 +134,7 @@ class CronJobRepository extends EntityRepository
     }
 
     /**
-     * @param int[] $ids
+     * @param array<int|string> $ids
      */
     public function setEnabledByIds(array $ids, bool $enabled): int
     {

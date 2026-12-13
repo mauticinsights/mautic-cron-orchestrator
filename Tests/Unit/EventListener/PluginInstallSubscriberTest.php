@@ -28,10 +28,11 @@ final class PluginInstallSubscriberTest extends TestCase
         $plugin = new Plugin();
         $plugin->setBundle('MauticCronOrchestratorBundle');
 
-        $subscriber = new PluginInstallSubscriber($model, new CoreParametersHelper([
-            'cron_orchestrator_default_preset' => 'minimal',
-        ]));
-        $subscriber->onPluginInstall(new PluginInstallEvent($plugin));
+        $parameters = $this->createMock(CoreParametersHelper::class);
+        $parameters->method('get')->with('cron_orchestrator_default_preset', 'standard')->willReturn('minimal');
+
+        $subscriber = new PluginInstallSubscriber($model, $parameters);
+        $subscriber->onPluginInstall(new PluginInstallEvent($plugin, null, null));
     }
 
     public function testIgnoresOtherPlugins(): void
@@ -42,8 +43,11 @@ final class PluginInstallSubscriberTest extends TestCase
         $plugin = new Plugin();
         $plugin->setBundle('SomeOtherBundle');
 
-        $subscriber = new PluginInstallSubscriber($model, new CoreParametersHelper());
-        $subscriber->onPluginInstall(new PluginInstallEvent($plugin));
+        $parameters = $this->createMock(CoreParametersHelper::class);
+        $parameters->expects($this->never())->method('get');
+
+        $subscriber = new PluginInstallSubscriber($model, $parameters);
+        $subscriber->onPluginInstall(new PluginInstallEvent($plugin, null, null));
     }
 
     public function testFallsBackToStandardForInvalidPreset(): void
@@ -54,9 +58,10 @@ final class PluginInstallSubscriberTest extends TestCase
         $plugin = new Plugin();
         $plugin->setBundle('MauticCronOrchestratorBundle');
 
-        $subscriber = new PluginInstallSubscriber($model, new CoreParametersHelper([
-            'cron_orchestrator_default_preset' => 'bogus',
-        ]));
-        $subscriber->onPluginInstall(new PluginInstallEvent($plugin));
+        $parameters = $this->createMock(CoreParametersHelper::class);
+        $parameters->method('get')->with('cron_orchestrator_default_preset', 'standard')->willReturn('bogus');
+
+        $subscriber = new PluginInstallSubscriber($model, $parameters);
+        $subscriber->onPluginInstall(new PluginInstallEvent($plugin, null, null));
     }
 }

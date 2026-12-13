@@ -72,7 +72,12 @@ final class CronJobRepositoryQueryTest extends TestCase
         $jobB = new CronJob();
 
         $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->exactly(2))->method('remove')->withConsecutive([$jobA], [$jobB]);
+        $removed = [];
+        $em->expects($this->exactly(2))->method('remove')->willReturnCallback(
+            static function (CronJob $job) use (&$removed): void {
+                $removed[] = $job;
+            }
+        );
         $em->expects($this->once())->method('flush');
 
         $repo = $this->createRepoMock(['findBy', 'getEntityManager']);
@@ -83,6 +88,7 @@ final class CronJobRepositoryQueryTest extends TestCase
         $repo->method('getEntityManager')->willReturn($em);
 
         $this->assertSame(2, $repo->deleteByIds([1, 2, 2, 1]));
+        $this->assertSame([$jobA, $jobB], $removed);
     }
 
     public function testSetEnabledByIdsReturnsZeroForEmptyInput(): void

@@ -26,7 +26,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $config);
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute([]);
@@ -48,7 +48,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--dry-run' => true]);
@@ -68,7 +68,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--dry-run' => true]);
@@ -85,7 +85,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--cleanup-only' => true]);
@@ -101,7 +101,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute([]);
@@ -119,7 +119,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute([]);
@@ -141,7 +141,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--job' => '15']);
@@ -158,7 +158,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--job' => '99']);
@@ -177,7 +177,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--job' => '7']);
@@ -196,7 +196,7 @@ final class CronRunCommandTest extends TestCase
 
         $command = new CronRunCommand($model, $this->publishedConfig());
         $app = new Application();
-        $app->add($command);
+        $app->addCommand($command);
 
         $tester = new CommandTester($app->find('mautic:cron:run'));
         $exitCode = $tester->execute(['--job' => '8']);

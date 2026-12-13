@@ -519,7 +519,10 @@ final class CronOrchestratorModelTest extends TestCase
         $id->setValue($job, 9);
 
         $repo = $this->createMock(CronJobRepository::class);
-        $repo->expects($this->once())->method('save')->with($this->callback(fn (CronJob $saved): bool => 'queued' === $saved->getLastRunStatus() && $saved->getLastRunAt() instanceof DateTimeInterface));
+        $repo->expects($this->once())->method('save')->willReturnCallback(function (CronJob $saved): void {
+            $this->assertSame('queued', $saved->getLastRunStatus());
+            $this->assertInstanceOf(DateTimeInterface::class, $saved->getLastRunAt());
+        });
 
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects($this->atLeast(1))->method('getRepository')->willReturnMap([
