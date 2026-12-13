@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
+# Run Codeception acceptance for this plugin (same pattern as LeuchtfeuerSIEMLoggingBundle).
+# Invoke via `ddev composer e2e` / `composer e2e` from the plugin dir — already inside the web container when using ddev.
 set -euo pipefail
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 MAUTIC_ROOT="$(cd "${PLUGIN_DIR}/../.." && pwd)"
-cd "${MAUTIC_ROOT}"
 
-if command -v ddev >/dev/null 2>&1 && ddev describe >/dev/null 2>&1; then
-  if ! ddev exec true >/dev/null 2>&1; then
-    echo "Skipping e2e: ddev cannot reach Docker." >&2
-    exit 0
-  fi
-  exec ddev exec bash -lc 'unset KERNEL_CLASS; bin/codecept run acceptance -c plugins/MauticCronOrchestratorBundle/codeception.yml '"$(printf '%q ' "$@")"
-fi
-
-if [[ ! -x bin/codecept ]]; then
-  echo "Skipping e2e: bin/codecept not found." >&2
+if [[ ! -x "${MAUTIC_ROOT}/bin/codecept" ]]; then
+  echo "Skipping e2e: ${MAUTIC_ROOT}/bin/codecept not found." >&2
   exit 0
 fi
+
+cd "${MAUTIC_ROOT}"
+
+# Live DDEV site (not APP_ENV=test). Do not leave KERNEL_CLASS=AppTestKernel from other suites.
 unset KERNEL_CLASS || true
+
 exec bin/codecept run acceptance -c plugins/MauticCronOrchestratorBundle/codeception.yml "$@"

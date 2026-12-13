@@ -8,9 +8,14 @@ modules:
         host: selenium-chrome
         browser: chrome
         port: 4444
-        window_size: maximize
+        window_size: 1440x900
+        restart: true
+        pageload_timeout: 120
         capabilities:
           "goog:chromeOptions":
             args:
               - "--ignore-certificate-errors"
               - "--disable-dev-shm-usage"
+              - "--disable-gpu"
+              - "--no-sandbox"
+              - "--window-size=1440,900"

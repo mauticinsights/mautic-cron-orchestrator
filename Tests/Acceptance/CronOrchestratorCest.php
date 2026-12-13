@@ -2,17 +2,24 @@
 
 declare(strict_types=1);
 
-namespace MauticPlugin\MauticCronOrchestratorBundle\Tests\Acceptance;
+require_once __DIR__.'/Support/CronOrchestratorAcceptanceTrait.php';
 
 /**
  * Smoke acceptance coverage for Cron Orchestrator admin UI.
- * Requires published plugin + admin session (Mautic Codeception support).
  */
-class CronOrchestratorCest
+final class CronOrchestratorCest
 {
-    public function cronIndexIsReachable(object $I): void
+    use CronOrchestratorAcceptanceTrait;
+
+    public function _before(AcceptanceTester $I): void
+    {
+        $this->loginAsAdmin($I);
+    }
+
+    public function cronIndexIsReachable(AcceptanceTester $I): void
     {
         $I->amOnPage('/s/cron');
         $I->seeElement('body');
+        $I->seeElement('#app-content');
     }
 }
